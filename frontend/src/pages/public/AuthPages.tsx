@@ -7,7 +7,7 @@ import { extractErrorMessage } from '../../lib/api';
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,26 +17,26 @@ export const LoginPage: React.FC = () => {
     setError('');
     setLoading(true);
     try {
-      const loggedUser = await login(username, password);
+      const loggedUser = await login(email, password);
       if (['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'STATION_OPERATOR'].includes(loggedUser.role)) {
         navigate('/admin');
       } else {
         navigate('/customer');
       }
     } catch (err) {
-      setError(extractErrorMessage(err, 'Invalid username or password'));
+      setError(extractErrorMessage(err, 'Invalid email or password'));
     } finally {
       setLoading(false);
     }
   };
 
-  const quickLogin = async (u: string, p: string) => {
-    setUsername(u);
+  const quickLogin = async (mail: string, p: string) => {
+    setEmail(mail);
     setPassword(p);
     setError('');
     setLoading(true);
     try {
-      const loggedUser = await login(u, p);
+      const loggedUser = await login(mail, p);
       navigate(['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'STATION_OPERATOR'].includes(loggedUser.role) ? '/admin' : '/customer');
     } catch (err) {
       setError(extractErrorMessage(err, 'Demo login failed'));
@@ -64,13 +64,14 @@ export const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#525252] mb-1">Username</label>
+            <label className="block text-xs font-medium text-[#525252] mb-1">Email</label>
             <input
               required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
-              placeholder="Username"
+              placeholder="name@example.com"
             />
           </div>
           <div>
@@ -97,18 +98,17 @@ export const LoginPage: React.FC = () => {
           <p className="text-xs text-[#737373]">
             Demo accounts (password: <span className="font-mono">Password123!</span>)
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {[
-              { label: 'Super admin', u: 'superadmin' },
-              { label: 'Ops admin', u: 'opsadmin' },
-              { label: 'Station operator', u: 'operator1' },
-              { label: 'Customer', u: 'customer1' },
+              { label: 'Customer', mail: 'rahim@example.com' },
+              { label: 'Admin', mail: 'admin@energybd.com' },
+              { label: 'Operator', mail: 'operator1@energybd.com' },
             ].map((d) => (
               <button
-                key={d.u}
+                key={d.mail}
                 type="button"
-                onClick={() => quickLogin(d.u, 'Password123!')}
-                className="px-3 h-8 rounded-lg border border-[#171717]/10 text-xs font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
+                onClick={() => quickLogin(d.mail, 'Password123!')}
+                className="px-2 h-8 rounded-lg border border-[#171717]/10 text-xs font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
               >
                 {d.label}
               </button>
@@ -243,24 +243,24 @@ export const RegisterPage: React.FC = () => {
 export const AdminLoginPage: React.FC = () => {
   const { login, logout } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const submitAdminLogin = async (u: string, p: string) => {
+  const submitAdminLogin = async (mail: string, p: string) => {
     setError('');
     setLoading(true);
     try {
-      const loggedUser = await login(u, p);
+      const loggedUser = await login(mail, p);
       if (!['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'STATION_OPERATOR'].includes(loggedUser.role)) {
         logout();
-        setError('This portal is restricted to Super Admin, Operations Admin, and Station Operator accounts.');
+        setError('This portal is restricted to Admin and Station Operator accounts.');
         return;
       }
       navigate('/admin');
     } catch (err) {
-      setError(extractErrorMessage(err, 'Invalid staff credentials'));
+      setError(extractErrorMessage(err, 'Invalid email or password'));
     } finally {
       setLoading(false);
     }
@@ -286,18 +286,19 @@ export const AdminLoginPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            submitAdminLogin(username, password);
+            submitAdminLogin(email, password);
           }}
           className="space-y-4"
         >
           <div>
-            <label className="block text-xs font-medium text-[#525252] mb-1">Staff username</label>
+            <label className="block text-xs font-medium text-[#525252] mb-1">Admin email</label>
             <input
               required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
-              placeholder="superadmin"
+              placeholder="admin@energybd.com"
             />
           </div>
           <div>
@@ -324,16 +325,15 @@ export const AdminLoginPage: React.FC = () => {
           <p className="text-xs text-[#737373]">
             Quick staff access (password: <span className="font-mono">Password123!</span>)
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {[
-              { label: 'Super admin', u: 'superadmin' },
-              { label: 'Ops admin', u: 'opsadmin' },
-              { label: 'Operator', u: 'operator1' },
+              { label: 'Admin', mail: 'admin@energybd.com' },
+              { label: 'Station operator', mail: 'operator1@energybd.com' },
             ].map((d) => (
               <button
-                key={d.u}
+                key={d.mail}
                 type="button"
-                onClick={() => submitAdminLogin(d.u, 'Password123!')}
+                onClick={() => submitAdminLogin(d.mail, 'Password123!')}
                 className="px-2 h-8 rounded-lg border border-[#171717]/10 text-xs font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
               >
                 {d.label}

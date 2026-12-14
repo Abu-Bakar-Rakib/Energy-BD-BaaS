@@ -112,7 +112,6 @@ export const AdminStaffPage: React.FC = () => {
           <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
             <option value="STATION_OPERATOR">Station Operator</option>
             <option value="OPERATIONS_ADMIN">Operations Admin</option>
-            <option value="SUPER_ADMIN">Super Admin</option>
           </select>
           {form.role === 'STATION_OPERATOR' && (
             <select value={form.assigned_station} onChange={(e) => setForm({ ...form, assigned_station: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
