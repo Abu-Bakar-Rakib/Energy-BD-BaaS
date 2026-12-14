@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { BatteryCharging, Menu, X } from 'lucide-react';
+import { ArrowRight, BatteryCharging, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
@@ -49,27 +49,27 @@ export const PublicLayout: React.FC = () => {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             {user ? (
               <Link
                 to={dashboardPath}
-                className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
+                className="px-4 h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-[13px] font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
               >
-                Open portal
+                Open portal <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.5} />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="text-sm font-medium text-[#525252] hover:text-[#171717] transition-colors duration-150"
+                  className="px-3.5 h-9 inline-flex items-center rounded-lg border border-[#171717]/10 bg-white text-[13px] font-medium text-[#171717] hover:bg-[#F4F4F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
+                  className="px-4 h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-[13px] font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
                 >
-                  Get membership
+                  Get membership <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.5} />
                 </Link>
               </>
             )}

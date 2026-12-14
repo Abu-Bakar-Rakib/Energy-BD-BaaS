@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import generics, permissions, status, viewsets
+from rest_framework import generics, parsers, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -55,9 +55,10 @@ class RegisterView(APIView):
 
 class MeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def get(self, request):
-        user_data = UserSerializer(request.user).data
+        user_data = UserSerializer(request.user, context={'request': request}).data
         profile = getattr(request.user, 'customer_profile', None)
         if profile:
             user_data['customer_profile'] = CustomerProfileSerializer(profile).data
@@ -65,9 +66,29 @@ class MeView(APIView):
 
     def patch(self, request):
         user = request.user
-        for field in ('first_name', 'last_name', 'phone'):
-            if field in request.data:
-                setattr(user, field, request.data[field])
+        for field in ('first_name', 'last_name', 'phone', 'email'):
+            if field in request.data and request.data[field] is not None:
+                val = str(request.data[field]).strip()
+                if field == 'email' and val and val.lower() != user.email.lower():
+                    if User.objects.filter(email__iexact=val).exclude(pk=user.pk).exists():
+                        return Response({'detail': 'This email is already in use.'}, status=status.HTTP_400_BAD_REQUEST)
+                setattr(user, field, val)
+
+        if request.data.get('remove_avatar') in ('true', '1', True):
+            if user.avatar:
+                user.avatar.delete(save=False)
+            user.avatar = None
+        elif 'avatar' in request.FILES:
+            if user.avatar:
+                user.avatar.delete(save=False)
+            user.avatar = request.FILES['avatar']
+
+        if request.data.get('new_password'):
+            new_pw = str(request.data['new_password'])
+            if len(new_pw) < 6:
+                return Response({'detail': 'Password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+            user.set_password(new_pw)
+
         user.save()
 
         profile = getattr(user, 'customer_profile', None)
@@ -78,7 +99,7 @@ class MeView(APIView):
             profile.save()
 
         log_audit(user, 'PROFILE_UPDATED', 'User', user.id, {}, request)
-        user_data = UserSerializer(user).data
+        user_data = UserSerializer(user, context={'request': request}).data
         if profile:
             user_data['customer_profile'] = CustomerProfileSerializer(profile).data
         return Response(user_data)

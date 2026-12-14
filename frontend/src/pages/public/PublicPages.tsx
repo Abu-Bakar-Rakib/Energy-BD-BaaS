@@ -47,38 +47,166 @@ export const AboutPage: React.FC = () => (
   </div>
 );
 
-export const HowItWorksPage: React.FC = () => (
-  <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-10">
-    <div className="max-w-2xl">
-      <p className="text-sm font-medium text-[#0F3D2E]">Workflow</p>
-      <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">How Energy BD works</h1>
-      <p className="text-base text-[#525252] mt-2">
-        Five steps from registration to daily battery swaps.
-      </p>
-    </div>
-    <div className="grid md:grid-cols-5 gap-4">
-      {[
-        { num: '01', title: 'Register', desc: 'Sign up online and receive your Energy BD membership card.', icon: CreditCard },
-        { num: '02', title: 'Subscribe', desc: 'Pick a monthly plan tailored to your vehicle and route.', icon: Zap },
-        { num: '03', title: 'Visit station', desc: 'Ride to any active Energy BD swapping hub when low.', icon: MapPin },
-        { num: '04', title: 'Swap battery', desc: 'Return your depleted pack and receive a charged compatible pack.', icon: Repeat },
-        { num: '05', title: 'Cycle continues', desc: 'Returned batteries are inspected and recharged for the next driver.', icon: BatteryCharging },
-      ].map((s) => {
-        const Icon = s.icon;
-        return (
-          <div key={s.num} className="bg-white rounded-xl p-5 border border-[#171717]/8 space-y-3">
+export const HowItWorksPage: React.FC = () => {
+  const [activeStep, setActiveStep] = useState(3); // Default to Step 04 (Swap)
+  const flow = [
+    {
+      num: '01',
+      title: 'Register',
+      short: 'Receive membership card',
+      badge: 'EBD-CARD-100001',
+      visualTitle: 'Membership issued',
+      visualSub: 'Activated by Energy BD admin',
+      leftLabel: 'Account',
+      leftVal: 'Verified',
+      rightLabel: 'Card status',
+      rightVal: 'ACTIVE',
+      icon: CreditCard,
+    },
+    {
+      num: '02',
+      title: 'Subscribe',
+      short: 'Pick a monthly BDT plan',
+      badge: 'Easybike Pro',
+      visualTitle: 'Plan active',
+      visualSub: 'bKash · Nagad · Card · Cash',
+      leftLabel: 'Duration',
+      leftVal: '30 days',
+      rightLabel: 'Battery spec',
+      rightVal: '60V 45Ah',
+      icon: Zap,
+    },
+    {
+      num: '03',
+      title: 'Arrive',
+      short: 'Visit any Energy BD hub',
+      badge: 'EBD-DHK-01',
+      visualTitle: 'Motijheel Hub',
+      visualSub: '05:30 AM – 11:30 PM',
+      leftLabel: 'Charged packs',
+      leftVal: '14 ready',
+      rightLabel: 'Status',
+      rightVal: 'OPEN',
+      icon: MapPin,
+    },
+    {
+      num: '04',
+      title: 'Swap',
+      short: 'Exchange pack in < 2 min',
+      badge: 'SWP-8492A',
+      visualTitle: 'Station exchange',
+      visualSub: 'Compatibility verified',
+      leftLabel: 'Returned',
+      leftVal: 'EBD-BAT-004',
+      rightLabel: 'Issued',
+      rightVal: 'EBD-BAT-012',
+      icon: Repeat,
+    },
+    {
+      num: '05',
+      title: 'Recharge',
+      short: 'Pack enters next cycle',
+      badge: 'EBD-BAT-004',
+      visualTitle: 'Back in station stock',
+      visualSub: 'Inspected & recharged',
+      leftLabel: 'Status',
+      leftVal: 'AT STATION',
+      rightLabel: 'Ownership',
+      rightVal: 'Energy BD',
+      icon: BatteryCharging,
+    },
+  ];
+
+  const current = flow[activeStep];
+  const CurrentIcon = current.icon;
+
+  return (
+    <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 lg:pt-8 lg:pb-14 space-y-6">
+      <div>
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717]">
+          How Energy BD works
+        </h1>
+        <p className="text-base text-[#525252] mt-1.5">
+          Select any step to inspect the battery-sharing flow.
+        </p>
+      </div>
+
+      {/* Interactive Split Flow */}
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
+        {/* Step Selector Rail */}
+        <div className="lg:col-span-5 space-y-2">
+          {flow.map((step, idx) => {
+            const Icon = step.icon;
+            const isSelected = idx === activeStep;
+            return (
+              <button
+                key={step.num}
+                type="button"
+                onClick={() => setActiveStep(idx)}
+                className={`w-full text-left px-4 py-3.5 rounded-xl border flex items-center gap-4 transition-[background-color,border-color] duration-150 ease-unslop ${
+                  isSelected
+                    ? 'bg-white border-[#0F3D2E] shadow-[0_2px_8px_rgba(15,61,46,0.08)]'
+                    : 'bg-transparent border-transparent hover:bg-white/70 hover:border-[#171717]/8'
+                }`}
+              >
+                <span className={`font-mono text-xs w-6 ${isSelected ? 'text-[#0F3D2E] font-medium' : 'text-[#737373]'}`}>
+                  {step.num}
+                </span>
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                    isSelected ? 'bg-[#0F3D2E] text-[#A3E635]' : 'bg-[#F4F4F5] text-[#525252]'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm text-[#171717]">{step.title}</p>
+                  <p className="text-xs text-[#737373] truncate">{step.short}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Live Visual Stage */}
+        <div className="lg:col-span-7">
+          <div className="rounded-xl bg-[#0F3D2E] text-white p-6 space-y-5 border border-[#08241B]">
             <div className="flex items-center justify-between">
-              <Icon className="w-[18px] h-[18px] text-[#525252]" strokeWidth={1.5} />
-              <span className="font-mono text-xs text-[#737373]">{s.num}</span>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-white/10 text-[#A3E635] flex items-center justify-center">
+                  <CurrentIcon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-xs text-white/70">Step {current.num}</p>
+                  <h3 className="text-base font-medium text-white">{current.visualTitle}</h3>
+                </div>
+              </div>
+              <span className="font-mono text-xs px-2 py-0.5 rounded bg-white/10 text-[#A3E635]">
+                {current.badge}
+              </span>
             </div>
-            <h3 className="font-medium text-base text-[#171717]">{s.title}</h3>
-            <p className="text-sm text-[#525252] leading-relaxed">{s.desc}</p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3.5">
+                <p className="text-xs text-white/65">{current.leftLabel}</p>
+                <p className="font-mono text-sm font-medium text-white mt-0.5">{current.leftVal}</p>
+              </div>
+              <div className="rounded-lg bg-white/8 border border-white/10 p-3.5">
+                <p className="text-xs text-white/65">{current.rightLabel}</p>
+                <p className="font-mono text-sm font-medium text-[#A3E635] mt-0.5">{current.rightVal}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-white/75">
+              <span>{current.visualSub}</span>
+              <span className="font-mono">Step {activeStep + 1} / {flow.length}</span>
+            </div>
           </div>
-        );
-      })}
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const TechnologyPage: React.FC = () => {
   const { data, isLoading } = useQuery({

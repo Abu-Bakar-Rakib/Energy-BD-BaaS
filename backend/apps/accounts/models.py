@@ -12,6 +12,7 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=25, blank=True)
+    avatar = models.FileField(upload_to='avatars/', null=True, blank=True)
     role = models.CharField(max_length=25, choices=Role.choices, default=Role.CUSTOMER, db_index=True)
     assigned_station = models.ForeignKey(
         'stations.Station',

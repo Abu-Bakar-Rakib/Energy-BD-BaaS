@@ -38,6 +38,7 @@ import { AdminCardsPage } from './pages/admin/AdminCardsPage';
 import { AdminSubscriptionsPage } from './pages/admin/AdminSubscriptionsPage';
 import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
 import { AdminStaffPage } from './pages/admin/AdminStaffPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -119,6 +120,7 @@ export function App() {
               <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
               <Route path="payments" element={<AdminPaymentsPage />} />
               <Route path="staff" element={<AdminStaffPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

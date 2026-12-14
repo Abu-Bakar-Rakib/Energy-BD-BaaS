@@ -18,6 +18,7 @@ import {
   Wrench,
   UserCheck,
   Home,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -49,6 +50,7 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
     ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
       ? [{ to: '/admin/staff', label: 'Staff and roles', icon: Wrench }]
       : []),
+    { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
   const navItems = mode === 'admin' ? adminNav : customerNav;
@@ -115,9 +117,18 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
       </nav>
 
       <div className="p-3 border-t border-white/8 space-y-2.5">
-        <div className="px-2.5 py-2 rounded-lg bg-[#19191B] border border-white/6">
-          <p className="text-xs font-medium text-[#EDEDED] truncate">{user?.full_name || user?.username}</p>
-          <p className="text-xs text-[#85858B] mt-0.5">{roleLabel}</p>
+        <div className="px-2.5 py-2 rounded-lg bg-[#19191B] border border-white/6 flex items-center gap-2.5">
+          {user?.avatar && (
+            <img
+              src={user.avatar}
+              alt={user.full_name || user.username}
+              className="w-7 h-7 rounded-md object-cover shrink-0 border border-white/10"
+            />
+          )}
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#EDEDED] truncate">{user?.full_name || user?.username}</p>
+            <p className="text-xs text-[#85858B] mt-0.5">{roleLabel}</p>
+          </div>
         </div>
         <div className="flex gap-1.5">
           <Link

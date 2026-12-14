@@ -56,38 +56,42 @@ export const HomePage: React.FC = () => {
     <div>
       {/* 1. Hero Section — Asymmetric split with tactile Membership Card & Swap Ledger moment */}
       <section className="border-b border-[#171717]/8 bg-[#FAFAFA]">
-        <div className="max-w-[1280px] mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-[1280px] mx-auto px-6 pt-10 pb-16 lg:pt-12 lg:pb-20 grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-medium leading-[1.06] tracking-[-0.025em] text-[#171717]">
-              Battery swapping for Bangladesh electric fleets
+            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#171717]">
+              Battery swapping for{' '}
+              <span className="text-[#0F3D2E]">Bangladesh electric fleets</span>
             </h1>
-            <p className="text-lg text-[#525252] max-w-[36rem] leading-[1.6]">
+
+            <p className="text-base sm:text-lg text-[#525252] max-w-[35rem] leading-[1.6]">
               Energy BD owns and maintains standardized LiFePO4 batteries so drivers never pay upfront battery costs. Subscribe to a plan and swap depleted packs in under two minutes.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/register"
-                className="h-11 px-6 inline-flex items-center gap-2 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
+                className="h-11 px-6 inline-flex items-center gap-2 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_2px_6px_rgba(15,61,46,0.18)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
               >
-                Get membership <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                Get membership <ArrowRight className="w-4 h-4 text-[#A3E635]" strokeWidth={1.5} />
               </Link>
               <Link
                 to="/stations"
-                className="h-11 px-6 inline-flex items-center gap-2 rounded-lg bg-[#F4F4F5] border border-[#171717]/10 text-[#171717] text-sm font-medium hover:bg-[#E4E4E7] transition-colors duration-150"
+                className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-white border border-[#171717]/12 text-[#171717] text-sm font-medium hover:bg-[#F4F4F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
               >
-                Find a station
+                <MapPin className="w-4 h-4 text-[#525252]" strokeWidth={1.5} /> Find a station
               </Link>
             </div>
-            <div className="pt-4 grid grid-cols-3 gap-6 border-t border-[#171717]/8 max-w-md">
-              <div>
+
+            <div className="pt-5 grid grid-cols-3 divide-x divide-[#171717]/10 border-t border-[#171717]/8 max-w-md">
+              <div className="pr-4">
                 <p className="text-xl font-medium tabular-nums text-[#171717]">2 min</p>
                 <p className="text-xs text-[#737373] mt-0.5">Average swap</p>
               </div>
-              <div>
+              <div className="px-4">
                 <p className="text-xl font-medium tabular-nums text-[#171717]">0 BDT</p>
                 <p className="text-xs text-[#737373] mt-0.5">Battery deposit</p>
               </div>
-              <div>
+              <div className="pl-4">
                 <p className="text-xl font-medium tabular-nums text-[#171717]">{stations.length || 6} hubs</p>
                 <p className="text-xs text-[#737373] mt-0.5">Dhaka, Ctg, Sylhet</p>
               </div>
@@ -96,39 +100,63 @@ export const HomePage: React.FC = () => {
 
           {/* Product Moment: Tactile Membership Card + Station Swap Ledger */}
           <div className="lg:col-span-6">
-            <div className="bg-white rounded-2xl border border-[#171717]/10 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-4">
-              {/* Physical Membership Card */}
-              <div className="rounded-xl bg-[#0F3D2E] text-white p-6 space-y-6 border border-[#08241B]">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#A3E635]" />
-                    <span className="text-xs font-medium text-white/80">Energy BD Membership</span>
+            <div className="rounded-2xl bg-[#F4F4F5]/70 border border-[#171717]/8 p-3">
+              <div className="bg-white rounded-xl border border-[#171717]/10 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.06)] space-y-4">
+                {/* Physical Membership Card */}
+                <div className="rounded-xl bg-gradient-to-b from-[#0F3D2E] to-[#08241B] text-white p-6 space-y-5 border border-[#08241B] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#A3E635]" />
+                      <span className="text-xs font-medium text-white/85">Energy BD Membership</span>
+                    </div>
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-white/10 text-[#A3E635]">
+                      Active
+                    </span>
                   </div>
-                  <span className="font-mono text-xs text-[#A3E635]">Active</span>
-                </div>
-                <p className="font-mono text-xl sm:text-2xl tracking-wider text-white tabular-nums">
-                  EBD-CARD-100001
-                </p>
-                <div className="flex items-center justify-between text-xs text-white/75 pt-2 border-t border-white/10">
-                  <span>Plan: Easybike Pro</span>
-                  <span className="font-mono">60V 45Ah LiFePO4</span>
-                </div>
-              </div>
 
-              {/* Station Swap Ledger Preview */}
-              <div className="rounded-xl bg-[#F4F4F5] border border-[#171717]/8 p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#171717]">Station swap record</span>
-                  <span className="font-mono text-[#737373]">EBD-DHK-01 · Motijheel</span>
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="bg-white rounded-lg p-3 border border-[#171717]/8">
-                    <p className="text-[#737373]">Returned pack</p>
-                    <p className="font-mono font-medium text-[#171717] mt-1">EBD-BAT-004</p>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="font-mono text-xl sm:text-2xl tracking-wider text-white tabular-nums">
+                      EBD-CARD-100001
+                    </p>
+                    {/* Tactile Card Chip */}
+                    <div className="w-9 h-7 rounded-md border border-[#A3E635]/40 bg-[#A3E635]/15 grid grid-cols-2 gap-px p-1 shrink-0">
+                      <span className="border border-[#A3E635]/35 rounded-[1px]" />
+                      <span className="border border-[#A3E635]/35 rounded-[1px]" />
+                      <span className="border border-[#A3E635]/35 rounded-[1px]" />
+                      <span className="border border-[#A3E635]/35 rounded-[1px]" />
+                    </div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-[#0F3D2E]/25">
-                    <p className="text-[#737373]">Issued charged pack</p>
-                    <p className="font-mono font-medium text-[#0F3D2E] mt-1">EBD-BAT-012</p>
+
+                  <div className="flex items-center justify-between text-xs text-white/75 pt-3 border-t border-white/10">
+                    <span>Plan: <strong className="font-medium text-white">Easybike Pro</strong></span>
+                    <span className="font-mono">60V 45Ah LiFePO4</span>
+                  </div>
+                </div>
+
+                {/* Station Swap Ledger Preview */}
+                <div className="rounded-xl bg-[#FAFAFA] border border-[#171717]/8 p-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#171717]">Station swap record</span>
+                    <span className="font-mono text-[#737373]">EBD-DHK-01 · Motijheel</span>
+                  </div>
+                  <div className="grid grid-cols-11 items-center gap-2 text-xs">
+                    <div className="col-span-5 bg-white rounded-lg p-3 border border-[#171717]/8">
+                      <p className="text-[#737373]">Returned pack</p>
+                      <p className="font-mono font-medium text-[#171717] mt-1">EBD-BAT-004</p>
+                    </div>
+                    <div className="col-span-1 flex justify-center text-[#737373]">
+                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                    </div>
+                    <div className="col-span-5 bg-white rounded-lg p-3 border border-[#0F3D2E]/30">
+                      <p className="text-[#737373]">Issued charged pack</p>
+                      <p className="font-mono font-medium text-[#0F3D2E] mt-1">EBD-BAT-012</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#171717]/6 text-[11px] text-[#737373]">
+                    <span className="inline-flex items-center gap-1.5 text-[#166534] font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> Compatibility verified
+                    </span>
+                    <span className="font-mono tabular-nums">Turnaround: 1m 42s</span>
                   </div>
                 </div>
               </div>

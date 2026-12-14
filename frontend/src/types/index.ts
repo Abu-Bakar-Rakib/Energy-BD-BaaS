@@ -8,6 +8,7 @@ export interface User {
   last_name: string;
   full_name: string;
   phone: string;
+  avatar?: string | null;
   role: UserRole;
   assigned_station: number | null;
   assigned_station_name?: string | null;
