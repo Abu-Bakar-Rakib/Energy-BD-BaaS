@@ -5,12 +5,9 @@ import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
   { to: '/how-it-works', label: 'How it works' },
-  { to: '/technology', label: 'Battery tech' },
   { to: '/stations', label: 'Stations' },
   { to: '/pricing', label: 'Pricing' },
-  { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -22,9 +19,9 @@ export const PublicLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#171717]/8">
-        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-40 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#171717]/8">
+        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
               <BatteryCharging className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </div>
@@ -33,17 +30,17 @@ export const PublicLayout: React.FC = () => {
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5 p-1 rounded-xl bg-[#F4F4F5] border border-[#171717]/8">
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-lg text-sm transition-colors duration-150 ${
+                  `px-3.5 h-8 inline-flex items-center rounded-lg text-[13px] transition-colors duration-150 ${
                     isActive
-                      ? 'bg-[#F4F4F5] text-[#171717] font-medium'
-                      : 'text-[#525252] hover:text-[#171717] hover:bg-[#F4F4F5]/60'
+                      ? 'bg-white text-[#171717] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                      : 'text-[#525252] hover:text-[#171717]'
                   }`
                 }
               >
