@@ -21,7 +21,7 @@ import { LoadingSpinner, StatusBadge } from '../../components/ui/Components';
 import { StationMap } from '../../components/StationMap';
 
 export const AboutPage: React.FC = () => (
-  <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-12">
+  <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 space-y-8">
     <div className="max-w-3xl space-y-3">
       <p className="text-sm font-medium text-[#0F3D2E]">About Energy BD</p>
       <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717]">
@@ -215,7 +215,7 @@ export const TechnologyPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-10">
+    <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 space-y-8">
       <div className="max-w-3xl">
         <p className="text-sm font-medium text-[#0F3D2E]">Battery engineering</p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">
@@ -228,6 +228,10 @@ export const TechnologyPage: React.FC = () => {
 
       {isLoading ? (
         <LoadingSpinner />
+      ) : (data || []).length === 0 ? (
+        <div className="bg-white rounded-xl border border-[#171717]/8 p-10 text-center text-sm text-[#525252]">
+          No subscription plans are currently published. Admins can create plans in the Operations Console.
+        </div>
       ) : (
         <div className="grid md:grid-cols-3 gap-6">
           {(data || []).map((m) => (
@@ -284,7 +288,7 @@ export const StationsPage: React.FC = () => {
   const cities = Array.from(new Set((data || []).map((s) => s.city)));
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-8">
+    <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-[#0F3D2E]">Station network</p>
@@ -352,7 +356,7 @@ export const PricingPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-12">
+    <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 space-y-8">
       <div className="max-w-2xl">
         <p className="text-sm font-medium text-[#0F3D2E]">Pricing</p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">
@@ -364,6 +368,10 @@ export const PricingPage: React.FC = () => {
       </div>
       {isLoading ? (
         <LoadingSpinner />
+      ) : (data || []).length === 0 ? (
+        <div className="bg-white rounded-xl border border-[#171717]/8 p-10 text-center text-sm text-[#525252]">
+          No subscription plans are currently published. Admins can create plans in the Operations Console.
+        </div>
       ) : (
         <div className="grid md:grid-cols-3 gap-6">
           {(data || []).map((plan) => (
@@ -420,7 +428,7 @@ export const FaqPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16 space-y-8">
+    <div className="max-w-3xl mx-auto px-6 pt-6 pb-12 space-y-6">
       <div>
         <p className="text-sm font-medium text-[#0F3D2E]">Help center</p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">Frequently asked questions</h1>
@@ -444,7 +452,7 @@ export const ContactPage: React.FC = () => {
   const [sent, setSent] = useState(false);
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 py-16 grid md:grid-cols-2 gap-12">
+    <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 grid md:grid-cols-2 gap-10">
       <div className="space-y-5">
         <p className="text-sm font-medium text-[#0F3D2E]">Contact</p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717]">Get in touch with Energy BD</h1>

@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6 py-12">
+    <div className="flex items-start justify-center px-6 py-10">
       <div className="w-full max-w-md bg-white rounded-2xl p-8 border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-6">
         <div className="space-y-2">
           <div className="w-9 h-9 rounded-lg bg-[#0F3D2E] text-[#A3E635] flex items-center justify-center">
@@ -123,7 +123,7 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-6 py-12">
+    <div className="flex items-start justify-center px-6 py-8">
       <div className="w-full max-w-2xl bg-white rounded-2xl p-8 border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Create your Energy BD account</h1>

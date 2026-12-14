@@ -186,7 +186,7 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-5 lg:p-6 max-w-[1440px] w-full mx-auto">
           <Outlet />
         </main>
       </div>

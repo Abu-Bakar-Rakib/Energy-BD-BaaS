@@ -56,7 +56,7 @@ export const HomePage: React.FC = () => {
     <div>
       {/* 1. Hero Section — Asymmetric split with tactile Membership Card & Swap Ledger moment */}
       <section className="border-b border-[#171717]/8 bg-[#FAFAFA]">
-        <div className="max-w-[1280px] mx-auto px-6 pt-10 pb-16 lg:pt-12 lg:pb-20 grid lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 lg:pt-8 lg:pb-14 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#171717]">
               Battery swapping for{' '}
@@ -166,7 +166,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 2. Introduction */}
-      <section className="py-20 bg-white border-b border-[#171717]/8">
+      <section className="py-12 bg-white border-b border-[#171717]/8">
         <div className="max-w-[1280px] mx-auto px-6 grid lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4">
             <p className="text-sm font-medium text-[#0F3D2E]">Battery as a service</p>
@@ -183,7 +183,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. How Battery Swapping Works (3 Steps) */}
-      <section className="py-20 max-w-[1280px] mx-auto px-6">
+      <section className="py-12 max-w-[1280px] mx-auto px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="text-sm font-medium text-[#0F3D2E]">Process</p>
@@ -249,7 +249,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 4. Benefits */}
-      <section className="py-24 bg-[#141415] text-[#EDEDED]">
+      <section className="py-14 bg-[#141415] text-[#EDEDED]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="mb-12">
             <p className="text-sm font-medium text-[#A3E635]">Operations advantage</p>
@@ -276,7 +276,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5. Battery Technology Overview */}
-      <section className="py-24 max-w-[1280px] mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
+      <section className="py-14 max-w-[1280px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-sm font-medium text-[#0F3D2E]">Battery technology</p>
           <h2 className="text-3xl font-medium tracking-tight text-[#171717]">
@@ -314,7 +314,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 6. Station Network Overview */}
-      <section className="py-20 bg-white border-y border-[#171717]/8">
+      <section className="py-12 bg-white border-y border-[#171717]/8">
         <div className="max-w-[1280px] mx-auto px-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -332,7 +332,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 7. Subscription Plans */}
-      <section className="py-24 max-w-[1280px] mx-auto px-6">
+      <section className="py-14 max-w-[1280px] mx-auto px-6">
         <div className="mb-12">
           <p className="text-sm font-medium text-[#0F3D2E]">Pricing</p>
           <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">
@@ -392,7 +392,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 8. Why Choose Energy BD */}
-      <section className="py-16 bg-white border-y border-[#171717]/8">
+      <section className="py-10 bg-white border-y border-[#171717]/8">
         <div className="max-w-[1280px] mx-auto px-6 grid md:grid-cols-3 gap-8">
           <div>
             <p className="text-2xl font-medium tabular-nums text-[#171717]">100% owned</p>
@@ -410,7 +410,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 9. FAQ */}
-      <section className="py-24 max-w-3xl mx-auto px-6">
+      <section className="py-14 max-w-3xl mx-auto px-6">
         <h2 className="text-3xl font-medium tracking-tight text-[#171717] mb-8">
           Frequently asked questions
         </h2>
@@ -436,7 +436,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 10. Contact & Registration CTA */}
-      <section className="py-20 bg-[#0F3D2E] text-white">
+      <section className="py-12 bg-[#0F3D2E] text-white">
         <div className="max-w-[1280px] mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-medium tracking-tight">
