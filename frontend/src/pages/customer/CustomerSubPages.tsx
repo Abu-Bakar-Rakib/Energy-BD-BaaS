@@ -398,7 +398,7 @@ export const CustomerSupportPage: React.FC = () => (
           Need assistance with your membership card, billing, or station availability? Reach our support desk 7 days a week.
         </p>
         <div className="space-y-2 text-sm font-medium text-slate-700">
-          <p className="flex items-center gap-2"><Phone className="w-4 h-4 text-[#0F3D2E]" /> Hotline: +880 1711-000100</p>
+          <p className="flex items-center gap-2"><Phone className="w-4 h-4 text-[#0F3D2E]" /> Hotline: 01400334960</p>
           <p className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-[#0F3D2E]" /> Billing: billing@energybd.com</p>
         </div>
       </div>

@@ -155,7 +155,7 @@ export const RegisterPage: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-medium text-[#525252] mb-1">Phone number *</label>
-            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+880 1711-000100" className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm" />
+            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01400334960" className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-[#525252] mb-1">City</label>

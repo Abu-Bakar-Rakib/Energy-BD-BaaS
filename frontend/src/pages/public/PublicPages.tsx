@@ -462,11 +462,11 @@ export const ContactPage: React.FC = () => {
         <div className="space-y-3 pt-2 text-sm text-[#525252]">
           <div className="flex items-center gap-3">
             <MapPin className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
-            <span>Plot 14, Toyenbee Circular Road, Motijheel, Dhaka 1000</span>
+            <span>Dhaka, Bangladesh</span>
           </div>
           <div className="flex items-center gap-3">
             <Phone className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
-            <span className="font-mono">+880 1711-000100</span>
+            <span className="font-mono">01400334960</span>
           </div>
           <div className="flex items-center gap-3">
             <Mail className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
@@ -499,7 +499,7 @@ export const ContactPage: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-medium text-[#525252] mb-1">Phone or email</label>
-              <input required className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm" placeholder="+880 1711-000100" />
+              <input required className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm" placeholder="01400334960" />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#525252] mb-1">Message</label>

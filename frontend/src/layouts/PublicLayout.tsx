@@ -171,9 +171,8 @@ export const PublicLayout: React.FC = () => {
           <div>
             <h4 className="text-[#EDEDED] font-medium text-sm mb-3">Dhaka headquarters</h4>
             <p className="text-sm text-[#85858B] leading-relaxed">
-              Plot 14, Toyenbee Circular Road<br />
-              Motijheel, Dhaka 1000, Bangladesh<br />
-              <span className="font-mono text-xs text-[#A1A1A6]">+880 1711-000100</span><br />
+              Dhaka, Bangladesh<br />
+              <span className="font-mono text-xs text-[#A1A1A6]">01400334960</span><br />
               support@energybd.com
             </p>
           </div>
