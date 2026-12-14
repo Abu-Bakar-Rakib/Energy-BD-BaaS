@@ -183,43 +183,65 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. How Battery Swapping Works (3 Steps) */}
-      <section className="py-24 max-w-[1280px] mx-auto px-6">
-        <div className="mb-12">
-          <p className="text-sm font-medium text-[#0F3D2E]">Process</p>
-          <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">
-            Three steps from signup to swap
-          </h2>
+      <section className="py-20 max-w-[1280px] mx-auto px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-sm font-medium text-[#0F3D2E]">Process</p>
+            <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">
+              Three steps from signup to swap
+            </h2>
+          </div>
+          <Link
+            to="/how-it-works"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline"
+          >
+            Interactive flow <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          </Link>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
+
+        <div className="bg-white rounded-2xl border border-[#171717]/10 overflow-hidden grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#171717]/8">
           {[
             {
               step: '01',
               title: 'Register and subscribe',
-              desc: 'Create an account, receive your Energy BD membership card, and activate a monthly plan.',
+              desc: 'Receive your Energy BD membership card and activate a monthly BDT plan.',
+              meta: 'Membership + plan',
               icon: CreditCard,
             },
             {
               step: '02',
               title: 'Visit a swapping hub',
-              desc: 'Ride to any active Energy BD station in Dhaka, Chattogram, or Sylhet when your charge is low.',
+              desc: 'Ride to any active station in Dhaka, Chattogram, or Sylhet when low.',
+              meta: '6 active hubs',
               icon: MapPin,
             },
             {
               step: '03',
               title: 'Return and receive',
-              desc: 'Hand over your depleted pack and receive a fully charged compatible battery in under two minutes.',
+              desc: 'Hand over your depleted pack and receive a charged compatible battery.',
+              meta: '< 2 min turnaround',
               icon: Repeat,
             },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="bg-white rounded-xl p-6 border border-[#171717]/8 space-y-4">
-                <div className="flex items-center justify-between">
-                  <Icon className="w-[18px] h-[18px] text-[#525252]" strokeWidth={1.5} />
-                  <span className="font-mono text-xs text-[#737373]">{item.step}</span>
+              <div key={item.step} className="p-8 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-medium text-[#0F3D2E] tracking-tight">
+                      STEP {item.step}
+                    </span>
+                    <Icon className="w-[18px] h-[18px] text-[#737373]" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-medium text-[#171717]">{item.title}</h3>
+                    <p className="text-sm text-[#525252] mt-2 leading-relaxed">{item.desc}</p>
+                  </div>
                 </div>
-                <h3 className="text-lg font-medium text-[#171717]">{item.title}</h3>
-                <p className="text-sm text-[#525252] leading-relaxed">{item.desc}</p>
+                <div className="pt-4 border-t border-[#171717]/6 flex items-center justify-between text-xs">
+                  <span className="font-mono text-[#737373]">{item.meta}</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0F3D2E]" />
+                </div>
               </div>
             );
           })}
