@@ -1,0 +1,13 @@
+{
+  "project": "energy-bd-platform",
+  "framework": "gsd-core + zoo-code",
+  "agent_skills": {
+    "gsd-executor": ["zoo-code", "unslop"],
+    "gsd-planner": ["zoo-architect"],
+    "gsd-verifier": ["code-review", "graphify"]
+  },
+  "checks": {
+    "backend": "cd backend && .\\venv\\Scripts\\pytest -v",
+    "frontend": "cd frontend && npx tsc --noEmit && npm run build"
+  }
+}

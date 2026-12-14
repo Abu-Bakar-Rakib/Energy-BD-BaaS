@@ -139,7 +139,7 @@ def test_register_and_login_jwt(api_client, db):
     assert res.data['user']['role'] == 'CUSTOMER'
 
     login_res = api_client.post('/api/auth/login/', {
-        'username': 'newrider',
+        'email': 'newrider@example.com',
         'password': 'Password123!',
     }, format='json')
     assert login_res.status_code == 200

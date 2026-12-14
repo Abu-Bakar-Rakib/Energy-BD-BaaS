@@ -18,7 +18,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if User.objects.filter(username='superadmin').exists():
+        if User.objects.filter(role=User.Role.SUPER_ADMIN).exists():
             self.stdout.write(self.style.WARNING('Demo data already seeded. Skipping.'))
             return
 
@@ -114,10 +114,10 @@ class Command(BaseCommand):
         ]
         stations = [Station.objects.create(**s) for s in stations_data]
 
-        # 2. Staff Users
-        superadmin = User.objects.create_user(
-            username='superadmin',
-            email='superadmin@energybd.com',
+        # 2. Staff Users (Only one Admin)
+        admin_user = User.objects.create_user(
+            username='admin',
+            email='admin@energybd.com',
             password='Password123!',
             first_name='Tariq',
             last_name='Mahmud',
@@ -125,15 +125,6 @@ class Command(BaseCommand):
             role=User.Role.SUPER_ADMIN,
             is_staff=True,
             is_superuser=True,
-        )
-        ops_admin = User.objects.create_user(
-            username='opsadmin',
-            email='ops@energybd.com',
-            password='Password123!',
-            first_name='Nusrat',
-            last_name='Jahan',
-            phone='+880 1700-100002',
-            role=User.Role.OPERATIONS_ADMIN,
         )
         operator = User.objects.create_user(
             username='operator1',
@@ -272,7 +263,7 @@ class Command(BaseCommand):
                 payment_method=Payment.Method.BKASH if idx % 2 == 0 else Payment.Method.NAGAD,
                 status=Payment.Status.PAID,
                 paid_at=now - timedelta(days=10),
-                recorded_by=ops_admin,
+                recorded_by=admin_user,
                 notes=f'Initial subscription payment for {plan.name}',
             )
             Invoice.objects.create(
@@ -344,7 +335,7 @@ class Command(BaseCommand):
                     battery=b,
                     assignment_type=BatteryAssignment.AssignmentType.TO_STATION,
                     station=st,
-                    assigned_by=ops_admin,
+                    assigned_by=admin_user,
                     notes=f'Stocked at {st.code}',
                 )
                 station_batteries.append(b)
@@ -366,7 +357,7 @@ class Command(BaseCommand):
                     description='Routine preventive inspection after 180+ cycles.',
                     cost_bdt='650.00',
                     status=MaintenanceRecord.Status.IN_PROGRESS,
-                    performed_by=ops_admin,
+                    performed_by=admin_user,
                 )
 
         # 7. Historical Swap Transactions
@@ -385,7 +376,7 @@ class Command(BaseCommand):
             )
 
         AuditLog.objects.create(
-            actor=superadmin,
+            actor=admin_user,
             action='DEMO_DATA_SEEDED',
             entity_type='System',
             entity_id='seed',

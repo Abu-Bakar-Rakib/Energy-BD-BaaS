@@ -1,5 +1,9 @@
 from django.contrib import admin
 from django.urls import include, path
+
+admin.site.site_header = 'Energy BD Administration'
+admin.site.site_title = 'Energy BD Admin Portal'
+admin.site.index_title = 'Battery Sharing & Swapping Operations'
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView

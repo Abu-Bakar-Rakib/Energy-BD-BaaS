@@ -5,7 +5,7 @@ import { User } from '../types';
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<User>;
+  login: (email: string, password: string) => Promise<User>;
   register: (payload: Record<string, string>) => Promise<User>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -48,8 +48,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshUser();
   }, []);
 
-  const login = async (username: string, password: string): Promise<User> => {
-    const res = await api.post('/auth/login/', { username, password });
+  const login = async (email: string, password: string): Promise<User> => {
+    const res = await api.post('/auth/login/', { email, password });
     localStorage.setItem('ebd_access_token', res.data.access);
     localStorage.setItem('ebd_refresh_token', res.data.refresh);
     localStorage.setItem('ebd_user', JSON.stringify(res.data.user));

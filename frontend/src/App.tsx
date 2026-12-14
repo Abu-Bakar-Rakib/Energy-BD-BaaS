@@ -16,7 +16,7 @@ import {
   StationsPage,
   TechnologyPage,
 } from './pages/public/PublicPages';
-import { LoginPage, RegisterPage } from './pages/public/AuthPages';
+import { AdminLoginPage, LoginPage, RegisterPage } from './pages/public/AuthPages';
 
 import { CustomerOverview } from './pages/customer/CustomerOverview';
 import {
@@ -54,7 +54,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; requireStaff?: boole
 }) => {
   const { user, loading, isStaff } = useAuth();
   if (loading) return <LoadingSpinner label="Authenticating..." />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={requireStaff ? '/admin/login' : '/login'} replace />;
   if (requireStaff && !isStaff) return <Navigate to="/customer" replace />;
   if (!requireStaff && isStaff) return <Navigate to="/admin" replace />;
   return <>{children}</>;
@@ -98,6 +98,8 @@ export function App() {
               <Route path="support" element={<CustomerSupportPage />} />
               <Route path="profile" element={<CustomerProfilePage />} />
             </Route>
+
+            <Route path="/admin/login" element={<AdminLoginPage />} />
 
             {/* Admin & Station Operator Dashboard */}
             <Route

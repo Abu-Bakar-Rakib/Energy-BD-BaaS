@@ -36,6 +36,11 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'phone', 'role', 'assigned_station', 'is_active',
         ]
 
+    def validate_role(self, value):
+        if value == User.Role.SUPER_ADMIN and User.objects.filter(role=User.Role.SUPER_ADMIN).exists():
+            raise serializers.ValidationError('Only one Super Admin account is allowed in the system.')
+        return value
+
     def create(self, validated_data):
         password = validated_data.pop('password')
         user = User(**validated_data)
@@ -70,6 +75,11 @@ class RegisterSerializer(serializers.Serializer):
         return value
 
     @transaction.atomic
+    def validate_role(self, value):
+        if value == User.Role.SUPER_ADMIN and User.objects.filter(role=User.Role.SUPER_ADMIN).exists():
+            raise serializers.ValidationError('Only one Super Admin account is allowed in the system.')
+        return value
+
     def create(self, validated_data):
         user = User.objects.create_user(
             username=validated_data['username'],
@@ -98,7 +108,21 @@ class RegisterSerializer(serializers.Serializer):
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[self.username_field].required = False
+        self.fields['email'] = serializers.EmailField(required=False)
+
     def validate(self, attrs):
+        email = attrs.get('email')
+        username = attrs.get(self.username_field)
+        if email and not username:
+            matched = User.objects.filter(email__iexact=email.strip()).first()
+            if not matched:
+                raise serializers.ValidationError({'detail': 'No active account found with the given email and password.'})
+            attrs[self.username_field] = matched.username
+        if not attrs.get(self.username_field):
+            raise serializers.ValidationError({'email': 'Email is required.'})
         data = super().validate(attrs)
         user_data = UserSerializer(self.user).data
         profile = getattr(self.user, 'customer_profile', None)
