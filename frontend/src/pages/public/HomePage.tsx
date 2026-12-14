@@ -184,67 +184,66 @@ export const HomePage: React.FC = () => {
 
       {/* 3. How Battery Swapping Works (3 Steps) */}
       <section className="py-12 max-w-[1280px] mx-auto px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <p className="text-sm font-medium text-[#0F3D2E]">Process</p>
-            <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">
-              Three steps from signup to swap
-            </h2>
+        <div className="grid lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <p className="text-sm font-medium text-[#0F3D2E]">Process</p>
+              <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">
+                Three steps from signup to swap
+              </h2>
+              <p className="text-sm text-[#525252] mt-2 leading-relaxed">
+                Energy BD owns every battery pack, so you only manage your membership and monthly plan.
+              </p>
+            </div>
+            <Link
+              to="/how-it-works"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline"
+            >
+              Explore interactive flow <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            </Link>
           </div>
-          <Link
-            to="/how-it-works"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline"
-          >
-            Interactive flow <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-          </Link>
-        </div>
 
-        <div className="bg-white rounded-2xl border border-[#171717]/10 overflow-hidden grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#171717]/8">
-          {[
-            {
-              step: '01',
-              title: 'Register and subscribe',
-              desc: 'Receive your Energy BD membership card and activate a monthly BDT plan.',
-              meta: 'Membership + plan',
-              icon: CreditCard,
-            },
-            {
-              step: '02',
-              title: 'Visit a swapping hub',
-              desc: 'Ride to any active station in Dhaka, Chattogram, or Sylhet when low.',
-              meta: '6 active hubs',
-              icon: MapPin,
-            },
-            {
-              step: '03',
-              title: 'Return and receive',
-              desc: 'Hand over your depleted pack and receive a charged compatible battery.',
-              meta: '< 2 min turnaround',
-              icon: Repeat,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.step} className="p-8 flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-medium text-[#0F3D2E] tracking-tight">
-                      STEP {item.step}
-                    </span>
-                    <Icon className="w-[18px] h-[18px] text-[#737373]" strokeWidth={1.5} />
+          <div className="lg:col-span-7 space-y-3">
+            {[
+              {
+                step: '01',
+                title: 'Register and subscribe',
+                desc: 'Get your Energy BD membership card and activate a monthly BDT plan.',
+                icon: CreditCard,
+              },
+              {
+                step: '02',
+                title: 'Visit a swapping hub',
+                desc: 'Ride to any active station in Dhaka, Chattogram, or Sylhet when low.',
+                icon: MapPin,
+              },
+              {
+                step: '03',
+                title: 'Return and receive',
+                desc: 'Hand over your depleted pack and receive a charged compatible battery in under two minutes.',
+                icon: Repeat,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="bg-white rounded-xl border border-[#171717]/8 px-5 py-4 flex items-center gap-4"
+                >
+                  <span className="font-mono text-sm font-medium text-[#0F3D2E] w-7 shrink-0">
+                    {item.step}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base font-medium text-[#171717]">{item.title}</h3>
+                    <p className="text-sm text-[#525252] mt-0.5">{item.desc}</p>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-medium text-[#171717]">{item.title}</h3>
-                    <p className="text-sm text-[#525252] mt-2 leading-relaxed">{item.desc}</p>
+                  <div className="w-9 h-9 rounded-lg bg-[#F4F4F5] border border-[#171717]/6 flex items-center justify-center text-[#525252] shrink-0">
+                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
                   </div>
                 </div>
-                <div className="pt-4 border-t border-[#171717]/6 flex items-center justify-between text-xs">
-                  <span className="font-mono text-[#737373]">{item.meta}</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0F3D2E]" />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
