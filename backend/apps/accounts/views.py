@@ -84,9 +84,15 @@ class MeView(APIView):
             user.avatar = request.FILES['avatar']
 
         if request.data.get('new_password'):
+            current_pw = str(request.data.get('current_password', ''))
             new_pw = str(request.data['new_password'])
+            confirm_pw = request.data.get('confirm_password')
+            if not current_pw or not user.check_password(current_pw):
+                return Response({'detail': 'Present password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
             if len(new_pw) < 6:
-                return Response({'detail': 'Password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'New password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+            if confirm_pw is not None and str(confirm_pw) != new_pw:
+                return Response({'detail': 'New passwords do not match.'}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(new_pw)
 
         user.save()
