@@ -30,21 +30,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const quickLogin = async (mail: string, p: string) => {
-    setEmail(mail);
-    setPassword(p);
-    setError('');
-    setLoading(true);
-    try {
-      const loggedUser = await login(mail, p);
-      navigate(['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'STATION_OPERATOR'].includes(loggedUser.role) ? '/admin' : '/customer');
-    } catch (err) {
-      setError(extractErrorMessage(err, 'Demo login failed'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md bg-white rounded-2xl p-8 border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-6">
@@ -93,28 +78,6 @@ export const LoginPage: React.FC = () => {
             {loading ? 'Signing in' : 'Sign in'} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </form>
-
-        <div className="pt-4 border-t border-[#171717]/8 space-y-2.5">
-          <p className="text-xs text-[#737373]">
-            Demo accounts (password: <span className="font-mono">Password123!</span>)
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { label: 'Customer', mail: 'rahim@example.com' },
-              { label: 'Admin', mail: 'admin@energybd.com' },
-              { label: 'Operator', mail: 'operator1@energybd.com' },
-            ].map((d) => (
-              <button
-                key={d.mail}
-                type="button"
-                onClick={() => quickLogin(d.mail, 'Password123!')}
-                className="px-2 h-8 rounded-lg border border-[#171717]/10 text-xs font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p className="text-center text-xs text-[#737373]">
           New to Energy BD?{' '}
@@ -320,27 +283,6 @@ export const AdminLoginPage: React.FC = () => {
             {loading ? 'Signing in' : 'Sign in to Admin'} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </form>
-
-        <div className="pt-4 border-t border-[#171717]/8 space-y-2.5">
-          <p className="text-xs text-[#737373]">
-            Quick staff access (password: <span className="font-mono">Password123!</span>)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { label: 'Admin', mail: 'admin@energybd.com' },
-              { label: 'Station operator', mail: 'operator1@energybd.com' },
-            ].map((d) => (
-              <button
-                key={d.mail}
-                type="button"
-                onClick={() => submitAdminLogin(d.mail, 'Password123!')}
-                className="px-2 h-8 rounded-lg border border-[#171717]/10 text-xs font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="pt-3 border-t border-[#171717]/8 flex items-center justify-between text-xs text-[#737373]">
           <Link to="/" className="hover:text-[#171717]">Back to website</Link>
