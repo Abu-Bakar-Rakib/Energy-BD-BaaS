@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BatteryCharging, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { EnergyLogo } from '../../components/EnergyLogo';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 
@@ -34,9 +35,7 @@ export const LoginPage: React.FC = () => {
     <div className="flex items-start justify-center px-6 py-10">
       <div className="w-full max-w-md bg-white rounded-2xl p-8 border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-6">
         <div className="space-y-2">
-          <div className="w-9 h-9 rounded-lg bg-[#0F3D2E] text-[#A3E635] flex items-center justify-center">
-            <BatteryCharging className="w-[18px] h-[18px]" strokeWidth={1.5} />
-          </div>
+          <EnergyLogo theme="light" showText={false} />
           <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Sign in to Energy BD</h1>
           <p className="text-sm text-[#525252]">Access your customer or operations portal</p>
         </div>
@@ -233,9 +232,7 @@ export const AdminLoginPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] px-6 py-12">
       <div className="w-full max-w-md bg-white rounded-2xl p-8 border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.05)] space-y-6">
         <div className="space-y-2">
-          <div className="w-9 h-9 rounded-lg bg-[#0F3D2E] text-[#A3E635] flex items-center justify-center">
-            <BatteryCharging className="w-[18px] h-[18px]" strokeWidth={1.5} />
-          </div>
+          <EnergyLogo theme="light" showText={false} />
           <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Energy BD Admin Console</h1>
           <p className="text-sm text-[#525252]">Sign in with a staff or station operator account</p>
         </div>

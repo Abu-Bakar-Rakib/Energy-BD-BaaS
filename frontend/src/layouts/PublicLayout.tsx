@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { ArrowRight, BatteryCharging, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
+import { EnergyLogo } from '../components/EnergyLogo';
 import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
@@ -21,13 +22,8 @@ export const PublicLayout: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
       <header className="sticky top-0 z-40 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#171717]/8">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
-              <BatteryCharging className="w-[18px] h-[18px]" strokeWidth={1.5} />
-            </div>
-            <span className="font-medium text-base tracking-tight text-[#171717]">
-              Energy BD
-            </span>
+          <Link to="/" className="shrink-0">
+            <EnergyLogo theme="light" />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-0.5 p-1 rounded-xl bg-[#F4F4F5] border border-[#171717]/8">
@@ -140,12 +136,7 @@ export const PublicLayout: React.FC = () => {
       <footer className="bg-[#141415] text-[#A1A1A6] border-t border-white/8">
         <div className="max-w-[1280px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
-                <BatteryCharging className="w-4 h-4" strokeWidth={1.5} />
-              </div>
-              <span className="font-medium text-base text-[#EDEDED]">Energy BD</span>
-            </div>
+            <EnergyLogo theme="dark" />
             <p className="text-sm text-[#85858B] leading-relaxed">
               Battery-sharing and station-swapping network for electric three-wheelers and delivery fleets across Bangladesh.
             </p>

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  BatteryCharging,
   LayoutDashboard,
   MapPin,
   Battery,
@@ -21,6 +20,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { EnergyLogo } from '../components/EnergyLogo';
 
 export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode }) => {
   const { user, logout } = useAuth();
@@ -68,11 +68,8 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-[#0F0F10] text-[#EDEDED] border-r border-white/8">
       <div className="h-14 px-4 border-b border-white/8 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
-            <BatteryCharging className="w-4 h-4" strokeWidth={1.5} />
-          </div>
-          <span className="font-medium text-sm tracking-tight text-[#EDEDED]">Energy BD</span>
+        <Link to="/" className="flex items-center">
+          <EnergyLogo theme="dark" size="sm" />
         </Link>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-[#85858B] hover:text-[#EDEDED]">
           <X className="w-4 h-4" strokeWidth={1.5} />
