@@ -28,26 +28,26 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
 
   const customerNav = [
     { to: '/customer', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/customer/plans', label: 'Plans & Renewal', icon: CreditCard },
-    { to: '/customer/stations', label: 'Nearby Stations', icon: MapPin },
-    { to: '/customer/swaps', label: 'Swap History', icon: Repeat },
-    { to: '/customer/payments', label: 'Payments & Invoices', icon: Receipt },
+    { to: '/customer/plans', label: 'Plans and renewal', icon: CreditCard },
+    { to: '/customer/stations', label: 'Nearby stations', icon: MapPin },
+    { to: '/customer/swaps', label: 'Swap history', icon: Repeat },
+    { to: '/customer/payments', label: 'Payments and invoices', icon: Receipt },
     { to: '/customer/notifications', label: 'Notifications', icon: Bell },
-    { to: '/customer/support', label: 'Guide & Support', icon: HelpCircle },
-    { to: '/customer/profile', label: 'Account Settings', icon: UserCheck },
+    { to: '/customer/support', label: 'Guide and support', icon: HelpCircle },
+    { to: '/customer/profile', label: 'Account settings', icon: UserCheck },
   ];
 
   const adminNav = [
-    { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/admin/swaps', label: 'Swap Transactions', icon: Repeat },
+    { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/admin/swaps', label: 'Swap transactions', icon: Repeat },
     { to: '/admin/stations', label: 'Stations', icon: MapPin },
-    { to: '/admin/batteries', label: 'Batteries & Maintenance', icon: Battery },
+    { to: '/admin/batteries', label: 'Batteries', icon: Battery },
     { to: '/admin/customers', label: 'Customers', icon: Users },
-    { to: '/admin/cards', label: 'Membership Cards', icon: ShieldCheck },
-    { to: '/admin/subscriptions', label: 'Plans & Subscriptions', icon: CreditCard },
-    { to: '/admin/payments', label: 'Payments & Revenue', icon: Receipt },
+    { to: '/admin/cards', label: 'Membership cards', icon: ShieldCheck },
+    { to: '/admin/subscriptions', label: 'Plans and subscriptions', icon: CreditCard },
+    { to: '/admin/payments', label: 'Payments and revenue', icon: Receipt },
     ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
-      ? [{ to: '/admin/staff', label: 'Staff & Roles', icon: Wrench }]
+      ? [{ to: '/admin/staff', label: 'Staff and roles', icon: Wrench }]
       : []),
   ];
 
@@ -58,26 +58,32 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
     navigate('/login');
   };
 
+  const roleLabel = (user?.role || '')
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/^\w/, (c) => c.toUpperCase());
+
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#0F3D2E] text-white">
-      <div className="p-5 border-b border-white/10 flex items-center justify-between">
+    <div className="flex flex-col h-full bg-[#0F0F10] text-[#EDEDED] border-r border-white/8">
+      <div className="h-14 px-4 border-b border-white/8 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#A3E635] flex items-center justify-center text-[#0F3D2E]">
-            <BatteryCharging className="w-5 h-5" />
+          <div className="w-7 h-7 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
+            <BatteryCharging className="w-4 h-4" strokeWidth={1.5} />
           </div>
-          <div>
-            <span className="font-display font-extrabold text-base tracking-tight">ENERGY BD</span>
-            <p className="text-[10px] uppercase tracking-widest text-[#A3E635]">
-              {mode === 'admin' ? 'Operations Portal' : 'Member Portal'}
-            </p>
-          </div>
+          <span className="font-medium text-sm tracking-tight text-[#EDEDED]">Energy BD</span>
         </Link>
-        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-white/70 hover:text-white">
-          <X className="w-5 h-5" />
+        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-[#85858B] hover:text-[#EDEDED]">
+          <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+      <div className="px-4 pt-5 pb-2">
+        <p className="text-xs text-[#85858B]">
+          {mode === 'admin' ? 'Operations' : 'Member portal'}
+        </p>
+      </div>
+
+      <nav className="flex-1 px-2.5 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -87,37 +93,44 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
               end={item.end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                `flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#A3E635] text-[#0F3D2E] font-bold shadow-xs'
-                    : 'text-emerald-100/80 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#232325] text-[#EDEDED] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    : 'text-[#A1A1A6] hover:bg-[#19191B] hover:text-[#EDEDED]'
                 }`
               }
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#A3E635]' : 'text-[#85858B]'}`}
+                    strokeWidth={1.5}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </>
+              )}
             </NavLink>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/10 space-y-3">
-        <div className="px-3 py-2 rounded-xl bg-white/5">
-          <p className="text-xs font-semibold text-white truncate">{user?.full_name || user?.username}</p>
-          <p className="text-[11px] text-[#A3E635] font-medium">{user?.role?.replace(/_/g, ' ')}</p>
+      <div className="p-3 border-t border-white/8 space-y-2.5">
+        <div className="px-2.5 py-2 rounded-lg bg-[#19191B] border border-white/6">
+          <p className="text-xs font-medium text-[#EDEDED] truncate">{user?.full_name || user?.username}</p>
+          <p className="text-xs text-[#85858B] mt-0.5">{roleLabel}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <Link
             to="/"
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/10 text-xs font-medium hover:bg-white/20 transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#EDEDED] transition-colors duration-150"
           >
-            <Home className="w-3.5 h-3.5" /> Website
+            <Home className="w-3.5 h-3.5" strokeWidth={1.5} /> Website
           </Link>
           <button
             onClick={handleLogout}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 text-xs font-medium hover:bg-rose-500/30 transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#E5484D] transition-colors duration-150"
           >
-            <LogOut className="w-3.5 h-3.5" /> Sign Out
+            <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} /> Sign out
           </button>
         </div>
       </div>
@@ -125,47 +138,44 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAF9]">
-      {/* Desktop Sidebar */}
+    <div className="min-h-screen flex bg-[#FAFAFA] text-[#171717]">
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         <SidebarContent />
       </aside>
 
-      {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="w-64 h-full">
             <SidebarContent />
           </div>
-          <div className="flex-1 bg-black/50" onClick={() => setSidebarOpen(false)} />
+          <div className="flex-1 bg-black/40" onClick={() => setSidebarOpen(false)} />
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-14 bg-white border-b border-[#171717]/8 px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-1.5 rounded-lg text-[#525252] hover:bg-[#F4F4F5]"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <h2 className="text-sm font-semibold text-slate-700">
-              {mode === 'admin' ? 'Energy BD Operations & Management' : 'Energy BD Customer Portal'}
-            </h2>
+            <span className="text-sm font-medium text-[#525252]">
+              {mode === 'admin' ? 'Operations console' : 'Customer portal'}
+            </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-3 text-xs text-[#737373]">
             {user?.assigned_station_name && (
-              <span className="px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#0F3D2E] font-semibold">
-                Station: {user.assigned_station_name}
+              <span className="font-mono px-2.5 py-1 rounded-md bg-[#F4F4F5] border border-[#171717]/8 text-[#171717]">
+                {user.assigned_station_name}
               </span>
             )}
-            <span className="hidden sm:inline font-medium text-slate-700">{user?.email}</span>
+            <span className="hidden sm:inline">{user?.email}</span>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           <Outlet />
         </main>
       </div>

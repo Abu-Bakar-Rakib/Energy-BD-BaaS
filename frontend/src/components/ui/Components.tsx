@@ -3,28 +3,37 @@ import { Loader2, X, AlertTriangle } from 'lucide-react';
 
 export const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
   const s = (status || '').toUpperCase();
-  let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+  let dotColor = 'bg-[#737373]';
+  let textColor = 'text-[#525252] bg-[#F4F4F5] border-[#171717]/8';
+
   if (['ACTIVE', 'AVAILABLE', 'AT_STATION', 'COMPLETED', 'PAID'].includes(s)) {
-    cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    dotColor = 'bg-[#16A34A]';
+    textColor = 'text-[#166534] bg-[#F0FDF4] border-[#16A34A]/20';
   } else if (['ASSIGNED', 'IN_PROGRESS', 'PENDING', 'OPEN'].includes(s)) {
-    cls = 'bg-sky-50 text-sky-700 border-sky-200';
+    dotColor = 'bg-[#0F3D2E]';
+    textColor = 'text-[#0F3D2E] bg-[#E6F4EF] border-[#0F3D2E]/15';
   } else if (['MAINTENANCE', 'UNDER_MAINTENANCE', 'UNASSIGNED'].includes(s)) {
-    cls = 'bg-amber-50 text-amber-700 border-amber-200';
+    dotColor = 'bg-[#D97706]';
+    textColor = 'text-[#92400E] bg-[#FFFBEB] border-[#D97706]/20';
   } else if (['BLOCKED', 'EXPIRED', 'SUSPENDED', 'DEACTIVATED', 'CANCELLED', 'FAILED', 'INACTIVE', 'VOID'].includes(s)) {
-    cls = 'bg-rose-50 text-rose-700 border-rose-200';
+    dotColor = 'bg-[#DC2626]';
+    textColor = 'text-[#991B1B] bg-[#FEF2F2] border-[#DC2626]/20';
   }
 
+  const label = s.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}`}>
-      {s.replace(/_/g, ' ')}
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border ${textColor}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+      {label}
     </span>
   );
 };
 
-export const LoadingSpinner: React.FC<{ label?: string }> = ({ label = 'Loading...' }) => (
-  <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-    <Loader2 className="w-8 h-8 animate-spin text-[#0F3D2E] mb-2" />
-    <span className="text-sm font-medium">{label}</span>
+export const LoadingSpinner: React.FC<{ label?: string }> = ({ label = 'Loading' }) => (
+  <div className="flex flex-col items-center justify-center py-12 text-[#737373]">
+    <Loader2 className="w-5 h-5 animate-spin text-[#0F3D2E] mb-2" strokeWidth={1.5} />
+    <span className="text-sm font-normal">{label}</span>
   </div>
 );
 
@@ -32,36 +41,26 @@ export const StatCard: React.FC<{
   title: string;
   value: string | number;
   subtitle?: string;
-  icon?: React.ReactNode;
   accent?: boolean;
-}> = ({ title, value, subtitle, icon, accent }) => (
+}> = ({ title, value, subtitle, accent }) => (
   <div
-    className={`rounded-2xl p-5 border transition-shadow hover:shadow-md ${
+    className={`rounded-xl p-5 border ${
       accent
         ? 'bg-[#0F3D2E] text-white border-[#0F3D2E]'
-        : 'bg-white text-[#111827] border-slate-200/80'
+        : 'bg-white text-[#171717] border-[#171717]/8'
     }`}
   >
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <p className={`text-xs font-semibold uppercase tracking-wider ${accent ? 'text-[#A3E635]' : 'text-slate-500'}`}>
-          {title}
-        </p>
-        <p className="text-2xl font-bold mt-1.5 font-display">{value}</p>
-        {subtitle && (
-          <p className={`text-xs mt-1 ${accent ? 'text-emerald-100/80' : 'text-slate-500'}`}>{subtitle}</p>
-        )}
-      </div>
-      {icon && (
-        <div
-          className={`p-2.5 rounded-xl ${
-            accent ? 'bg-white/10 text-[#A3E635]' : 'bg-[#E6F4EF] text-[#0F3D2E]'
-          }`}
-        >
-          {icon}
-        </div>
-      )}
-    </div>
+    <p className={`text-xs font-medium ${accent ? 'text-white/75' : 'text-[#737373]'}`}>
+      {title}
+    </p>
+    <p className="text-[28px] leading-tight font-medium mt-2 tabular-nums tracking-tight">
+      {value}
+    </p>
+    {subtitle && (
+      <p className={`text-xs mt-1.5 ${accent ? 'text-[#A3E635]' : 'text-[#525252]'}`}>
+        {subtitle}
+      </p>
+    )}
   </div>
 );
 
@@ -74,15 +73,15 @@ export const Modal: React.FC<{
 }> = ({ open, onClose, title, children, maxWidth = 'max-w-lg' }) => {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h3 className="text-lg font-bold text-[#111827]">{title}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className={`bg-white rounded-2xl border border-[#171717]/10 shadow-[0_8px_24px_rgba(0,0,0,0.08)] w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#171717]/8">
+          <h3 className="text-base font-medium text-[#171717]">{title}</h3>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
         <div className="p-6 overflow-y-auto">{children}</div>
@@ -104,16 +103,16 @@ export const ConfirmDialog: React.FC<{
   return (
     <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
       <div className="flex items-start gap-3 mb-6">
-        <div className="p-2.5 rounded-full bg-amber-50 text-amber-600 shrink-0">
-          <AlertTriangle className="w-5 h-5" />
+        <div className="p-2 rounded-lg bg-[#FEF2F2] text-[#DC2626] shrink-0">
+          <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
         </div>
-        <p className="text-sm text-slate-600 leading-relaxed">{message}</p>
+        <p className="text-sm text-[#525252] leading-relaxed">{message}</p>
       </div>
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="px-4 h-9 rounded-lg border border-[#171717]/10 text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
         >
           Cancel
         </button>
@@ -121,9 +120,9 @@ export const ConfirmDialog: React.FC<{
           type="button"
           disabled={loading}
           onClick={onConfirm}
-          className="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 disabled:opacity-50"
+          className="px-4 h-9 rounded-lg bg-[#DC2626] text-white text-sm font-medium hover:bg-[#B91C1C] disabled:opacity-50 transition-colors duration-150"
         >
-          {loading ? 'Processing...' : confirmLabel}
+          {loading ? 'Processing' : confirmLabel}
         </button>
       </div>
     </Modal>
@@ -139,22 +138,22 @@ export const Pagination: React.FC<{
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
   if (totalPages <= 1) return null;
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 text-sm text-slate-600">
-      <span>
+    <div className="flex items-center justify-between px-4 py-3 border-t border-[#171717]/8 text-xs text-[#525252]">
+      <span className="font-mono tabular-nums">
         Page {page} of {totalPages} ({count} total)
       </span>
       <div className="flex gap-2">
         <button
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+          className="px-3 h-8 rounded-lg border border-[#171717]/10 disabled:opacity-40 hover:bg-[#F4F4F5] transition-colors duration-150"
         >
           Previous
         </button>
         <button
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+          className="px-3 h-8 rounded-lg border border-[#171717]/10 disabled:opacity-40 hover:bg-[#F4F4F5] transition-colors duration-150"
         >
           Next
         </button>

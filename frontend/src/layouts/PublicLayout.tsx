@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { BatteryCharging, Menu, X, ArrowRight } from 'lucide-react';
+import { BatteryCharging, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About Us' },
-  { to: '/how-it-works', label: 'How It Works' },
-  { to: '/technology', label: 'Battery Tech' },
-  { to: '/stations', label: 'Our Stations' },
+  { to: '/about', label: 'About' },
+  { to: '/how-it-works', label: 'How it works' },
+  { to: '/technology', label: 'Battery tech' },
+  { to: '/stations', label: 'Stations' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
@@ -21,21 +21,16 @@ export const PublicLayout: React.FC = () => {
   const dashboardPath = isStaff ? '/admin' : '/customer';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF9]">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-[#0F3D2E] flex items-center justify-center text-[#A3E635] shadow-sm group-hover:scale-105 transition-transform">
-              <BatteryCharging className="w-6 h-6" />
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#171717]/8">
+        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
+              <BatteryCharging className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </div>
-            <div>
-              <span className="font-display font-extrabold text-lg tracking-tight text-[#0F3D2E]">
-                ENERGY <span className="text-[#65A30D]">BD</span>
-              </span>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 -mt-1">
-                Battery Sharing Network
-              </p>
-            </div>
+            <span className="font-medium text-base tracking-tight text-[#171717]">
+              Energy BD
+            </span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
@@ -45,10 +40,10 @@ export const PublicLayout: React.FC = () => {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  `px-3 py-1.5 rounded-lg text-sm transition-colors duration-150 ${
                     isActive
-                      ? 'bg-[#E6F4EF] text-[#0F3D2E] font-semibold'
-                      : 'text-slate-600 hover:text-[#0F3D2E] hover:bg-slate-100/70'
+                      ? 'bg-[#F4F4F5] text-[#171717] font-medium'
+                      : 'text-[#525252] hover:text-[#171717] hover:bg-[#F4F4F5]/60'
                   }`
                 }
               >
@@ -57,27 +52,27 @@ export const PublicLayout: React.FC = () => {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-4">
             {user ? (
               <Link
                 to={dashboardPath}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F3D2E] text-white text-sm font-semibold hover:bg-[#165B44] transition-colors"
+                className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
               >
-                Go to Dashboard <ArrowRight className="w-4 h-4 text-[#A3E635]" />
+                Open portal
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-[#0F3D2E] hover:bg-slate-100 transition-colors"
+                  className="text-sm font-medium text-[#525252] hover:text-[#171717] transition-colors duration-150"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#A3E635] text-[#0F3D2E] text-sm font-bold hover:bg-[#84CC16] transition-colors shadow-xs"
+                  className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
                 >
-                  Join Now <ArrowRight className="w-4 h-4" />
+                  Get membership
                 </Link>
               </>
             )}
@@ -85,15 +80,15 @@ export const PublicLayout: React.FC = () => {
 
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
-            aria-label="Toggle Menu"
+            className="lg:hidden p-2 rounded-lg text-[#525252] hover:bg-[#F4F4F5]"
+            aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileOpen ? <X className="w-[18px] h-[18px]" strokeWidth={1.5} /> : <Menu className="w-[18px] h-[18px]" strokeWidth={1.5} />}
           </button>
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
+          <div className="lg:hidden border-t border-[#171717]/8 bg-white px-6 py-4 space-y-1">
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
@@ -101,38 +96,38 @@ export const PublicLayout: React.FC = () => {
                 end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3 py-2 rounded-lg text-sm font-medium ${
-                    isActive ? 'bg-[#E6F4EF] text-[#0F3D2E] font-semibold' : 'text-slate-600'
+                  `block px-3 py-2 rounded-lg text-sm ${
+                    isActive ? 'bg-[#F4F4F5] text-[#171717] font-medium' : 'text-[#525252]'
                   }`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
-            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <div className="pt-3 mt-2 border-t border-[#171717]/8 flex flex-col gap-2">
               {user ? (
                 <Link
                   to={dashboardPath}
                   onClick={() => setMobileOpen(false)}
-                  className="w-full text-center py-2.5 rounded-xl bg-[#0F3D2E] text-white text-sm font-semibold"
+                  className="w-full text-center py-2.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
                 >
-                  Go to Dashboard
+                  Open portal
                 </Link>
               ) : (
                 <>
                   <Link
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="w-full text-center py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-[#0F3D2E]"
+                    className="w-full text-center py-2.5 rounded-lg border border-[#171717]/10 text-sm font-medium text-[#171717]"
                   >
-                    Sign In
+                    Sign in
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="w-full text-center py-2.5 rounded-xl bg-[#A3E635] text-[#0F3D2E] text-sm font-bold"
+                    className="w-full text-center py-2.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
                   >
-                    Join Now
+                    Get membership
                   </Link>
                 </>
               )}
@@ -145,51 +140,49 @@ export const PublicLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      <footer className="bg-[#111827] text-slate-300 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <footer className="bg-[#141415] text-[#A1A1A6] border-t border-white/8">
+        <div className="max-w-[1280px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
-                <BatteryCharging className="w-5 h-5" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-[#0F3D2E] flex items-center justify-center text-[#A3E635]">
+                <BatteryCharging className="w-4 h-4" strokeWidth={1.5} />
               </div>
-              <span className="font-display font-extrabold text-lg text-white">
-                ENERGY <span className="text-[#A3E635]">BD</span>
-              </span>
+              <span className="font-medium text-base text-[#EDEDED]">Energy BD</span>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Bangladesh&apos;s premier battery-sharing and battery-swapping network powering clean electric mobility without battery ownership costs.
+            <p className="text-sm text-[#85858B] leading-relaxed">
+              Battery-sharing and station-swapping network for electric three-wheelers and delivery fleets across Bangladesh.
             </p>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Company</h4>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li><Link to="/about" className="hover:text-[#A3E635]">About Us</Link></li>
-              <li><Link to="/how-it-works" className="hover:text-[#A3E635]">How It Works</Link></li>
-              <li><Link to="/technology" className="hover:text-[#A3E635]">Battery Technology</Link></li>
-              <li><Link to="/stations" className="hover:text-[#A3E635]">Swapping Stations</Link></li>
+            <h4 className="text-[#EDEDED] font-medium text-sm mb-3">Company</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/about" className="hover:text-[#EDEDED] transition-colors duration-150">About us</Link></li>
+              <li><Link to="/how-it-works" className="hover:text-[#EDEDED] transition-colors duration-150">How it works</Link></li>
+              <li><Link to="/technology" className="hover:text-[#EDEDED] transition-colors duration-150">Battery technology</Link></li>
+              <li><Link to="/stations" className="hover:text-[#EDEDED] transition-colors duration-150">Swapping stations</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Subscriptions</h4>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li><Link to="/pricing" className="hover:text-[#A3E635]">Pricing &amp; Plans</Link></li>
-              <li><Link to="/faq" className="hover:text-[#A3E635]">FAQ</Link></li>
-              <li><Link to="/register" className="hover:text-[#A3E635]">Become a Member</Link></li>
-              <li><Link to="/contact" className="hover:text-[#A3E635]">Contact Support</Link></li>
+            <h4 className="text-[#EDEDED] font-medium text-sm mb-3">Subscriptions</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/pricing" className="hover:text-[#EDEDED] transition-colors duration-150">Pricing plans</Link></li>
+              <li><Link to="/faq" className="hover:text-[#EDEDED] transition-colors duration-150">FAQ</Link></li>
+              <li><Link to="/register" className="hover:text-[#EDEDED] transition-colors duration-150">Register</Link></li>
+              <li><Link to="/contact" className="hover:text-[#EDEDED] transition-colors duration-150">Contact support</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Dhaka Headquarters</h4>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <h4 className="text-[#EDEDED] font-medium text-sm mb-3">Dhaka headquarters</h4>
+            <p className="text-sm text-[#85858B] leading-relaxed">
               Plot 14, Toyenbee Circular Road<br />
               Motijheel, Dhaka 1000, Bangladesh<br />
-              Hotline: +880 1711-000100<br />
+              <span className="font-mono text-xs text-[#A1A1A6]">+880 1711-000100</span><br />
               support@energybd.com
             </p>
           </div>
         </div>
-        <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-          &copy; {new Date().getFullYear()} Energy BD Ltd. All rights reserved.
+        <div className="border-t border-white/8 py-5 text-center text-xs text-[#85858B]">
+          Energy BD Ltd. All rights reserved.
         </div>
       </footer>
     </div>

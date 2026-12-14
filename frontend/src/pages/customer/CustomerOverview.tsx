@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Battery, CreditCard, Repeat, ShieldCheck, ArrowRight, Bell } from 'lucide-react';
+import { ArrowRight, Bell } from 'lucide-react';
 import { api } from '../../lib/api';
 import { LoadingSpinner, StatCard, StatusBadge } from '../../components/ui/Components';
 
@@ -11,7 +11,7 @@ export const CustomerOverview: React.FC = () => {
     queryFn: async () => (await api.get('/dashboard/customer/')).data,
   });
 
-  if (isLoading) return <LoadingSpinner label="Loading your portal..." />;
+  if (isLoading) return <LoadingSpinner label="Loading portal" />;
   if (!data) return null;
 
   const sub = data.active_subscription;
@@ -22,23 +22,23 @@ export const CustomerOverview: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold font-display text-[#111827]">Customer Overview</h1>
-          <p className="text-sm text-slate-500">
-            Customer ID: <span className="font-semibold text-[#0F3D2E]">{data.customer_code}</span>
+          <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Customer overview</h1>
+          <p className="text-sm text-[#737373] mt-0.5">
+            Member ID <span className="font-mono text-[#171717]">{data.customer_code}</span>
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <Link
             to="/customer/stations"
-            className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="px-4 h-9 inline-flex items-center rounded-lg border border-[#171717]/10 bg-white text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
           >
-            Find Station
+            Find station
           </Link>
           <Link
             to="/customer/plans"
-            className="px-4 py-2 rounded-xl bg-[#0F3D2E] text-white text-sm font-semibold hover:bg-[#165B44]"
+            className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
           >
-            {sub ? 'Manage Plan' : 'Subscribe Now'}
+            {sub ? 'Manage plan' : 'Subscribe'}
           </Link>
         </div>
       </div>
@@ -46,101 +46,105 @@ export const CustomerOverview: React.FC = () => {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           accent
-          title="Active Plan"
-          value={sub ? sub.plan_name : 'No Active Plan'}
-          subtitle={sub ? `Expires ${sub.end_date}` : 'Subscribe to start swapping'}
-          icon={<CreditCard className="w-5 h-5" />}
+          title="Active plan"
+          value={sub ? sub.plan_name : 'None'}
+          subtitle={sub ? `Expires ${sub.end_date}` : 'No active subscription'}
         />
         <StatCard
-          title="Membership Card"
-          value={card ? card.card_number : 'Not Assigned'}
-          subtitle={card ? `Status: ${card.status}` : 'Visit a station to collect'}
-          icon={<ShieldCheck className="w-5 h-5" />}
+          title="Membership card"
+          value={card ? card.card_number : 'Unassigned'}
+          subtitle={card ? `Status: ${card.status}` : 'Collect at station'}
         />
         <StatCard
-          title="Assigned Battery"
+          title="Assigned battery"
           value={batteries.length > 0 ? batteries[0].battery_code : 'None'}
-          subtitle={batteries.length > 0 ? `${batteries[0].model_name} (${batteries[0].voltage}V)` : 'Issued at first swap'}
-          icon={<Battery className="w-5 h-5" />}
+          subtitle={batteries.length > 0 ? `${batteries[0].model_name} · ${batteries[0].voltage}V` : 'Issued at first swap'}
         />
         <StatCard
-          title="Total Swaps"
+          title="Total swaps"
           value={data.total_swaps}
           subtitle={`${data.unread_notifications} unread notifications`}
-          icon={<Repeat className="w-5 h-5" />}
         />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-12 gap-6">
         {/* Membership Card & Battery Details */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-5">
+        <div className="lg:col-span-5 bg-white rounded-xl p-6 border border-[#171717]/8 space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-lg text-[#111827]">Membership &amp; Assigned Battery</h3>
+            <h3 className="font-medium text-base text-[#171717]">Membership and battery</h3>
             <StatusBadge status={data.account_status} />
           </div>
 
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0F3D2E] to-[#165B44] text-white space-y-4">
+          <div className="p-5 rounded-xl bg-[#0F3D2E] text-white space-y-5 border border-[#08241B]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635]">Energy BD Membership</span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#A3E635]" />
+                <span className="text-xs font-medium text-white/80">Energy BD Membership</span>
+              </div>
+              <span className="font-mono text-xs text-[#A3E635]">
                 {card ? card.status : 'PENDING'}
               </span>
             </div>
-            <p className="text-xl font-mono font-bold tracking-wider">
+            <p className="text-xl font-mono tracking-wider tabular-nums">
               {card ? card.card_number : 'CARD-PENDING-ISSUE'}
             </p>
-            <div className="flex justify-between text-xs text-emerald-100/80">
-              <span>Customer: {data.customer_code}</span>
-              <span>{card?.expires_at ? `Valid Thru: ${card.expires_at}` : 'Awaiting Activation'}</span>
+            <div className="flex justify-between text-xs text-white/75 pt-2 border-t border-white/10">
+              <span className="font-mono">{data.customer_code}</span>
+              <span className="font-mono">{card?.expires_at ? `Exp ${card.expires_at}` : 'Awaiting activation'}</span>
             </div>
           </div>
 
           {batteries.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Currently Held Battery</p>
+              <p className="text-xs font-medium text-[#737373]">Currently held battery</p>
               {batteries.map((b: any) => (
-                <div key={b.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                <div key={b.id} className="p-4 rounded-lg bg-[#F4F4F5] border border-[#171717]/8 flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-[#111827]">{b.battery_code}</p>
-                    <p className="text-xs text-slate-500">
-                      {b.model_name} • {b.voltage}V {b.capacity_ah}Ah • Serial: {b.serial_number}
+                    <p className="font-mono text-sm font-medium text-[#171717]">{b.battery_code}</p>
+                    <p className="text-xs text-[#525252] mt-0.5">
+                      {b.model_name} · {b.voltage}V {b.capacity_ah}Ah
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-[#0F3D2E] bg-[#E6F4EF] px-2.5 py-1 rounded-lg">
+                  <span className="font-mono text-xs text-[#525252] tabular-nums">
                     {b.cycle_count} cycles
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">No battery currently assigned to your account.</p>
+            <p className="text-sm text-[#737373]">No battery currently assigned to your account.</p>
           )}
         </div>
 
         {/* Recent Swap Transactions */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-xl p-6 border border-[#171717]/8 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-lg text-[#111827]">Recent Swap Transactions</h3>
-            <Link to="/customer/swaps" className="text-xs font-bold text-[#0F3D2E] hover:underline flex items-center gap-1">
-              View All <ArrowRight className="w-3.5 h-3.5" />
+            <h3 className="font-medium text-base text-[#171717]">Recent swap transactions</h3>
+            <Link to="/customer/swaps" className="text-xs font-medium text-[#0F3D2E] hover:underline inline-flex items-center gap-1">
+              View all <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
           {(data.recent_swaps || []).length === 0 ? (
-            <p className="text-sm text-slate-500 py-6 text-center">No swap transactions recorded yet.</p>
+            <p className="text-sm text-[#737373] py-6 text-center">No swap transactions recorded yet.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-[#171717]/8">
               {data.recent_swaps.slice(0, 5).map((sw: any) => (
-                <div key={sw.id} className="p-3.5 rounded-xl border border-slate-100 hover:bg-slate-50 flex items-center justify-between gap-3">
+                <div key={sw.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-[#111827]">{sw.station_name}</p>
-                    <p className="text-xs text-slate-500">
-                      {sw.transaction_code} • Issued: <span className="font-semibold">{sw.issued_battery_code}</span>
-                      {sw.returned_battery_code && ` • Returned: ${sw.returned_battery_code}`}
+                    <p className="text-sm font-medium text-[#171717]">{sw.station_name}</p>
+                    <p className="text-xs text-[#737373] mt-0.5">
+                      <span className="font-mono">{sw.transaction_code}</span> · Issued{' '}
+                      <span className="font-mono text-[#171717]">{sw.issued_battery_code}</span>
+                      {sw.returned_battery_code && (
+                        <>
+                          {' '}· Returned <span className="font-mono">{sw.returned_battery_code}</span>
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <StatusBadge status={sw.status} />
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="font-mono text-[11px] text-[#737373] mt-1 tabular-nums">
                       {new Date(sw.swap_time).toLocaleDateString()}
                     </p>
                   </div>
@@ -152,12 +156,12 @@ export const CustomerOverview: React.FC = () => {
           {data.unread_notifications > 0 && (
             <Link
               to="/customer/notifications"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold"
+              className="flex items-center justify-between p-3 rounded-lg bg-[#FFFBEB] border border-[#D97706]/20 text-[#92400E] text-xs font-medium"
             >
               <span className="flex items-center gap-2">
-                <Bell className="w-4 h-4" /> You have {data.unread_notifications} unread notification(s)
+                <Bell className="w-4 h-4" strokeWidth={1.5} /> {data.unread_notifications} unread notification(s)
               </span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           )}
         </div>
