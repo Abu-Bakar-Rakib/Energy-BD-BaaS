@@ -55,8 +55,8 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       {/* 1. Hero Section — Asymmetric split with tactile Membership Card & Swap Ledger moment */}
-      <section className="border-b border-[#171717]/8 bg-[#FAFAFA]">
-        <div className="max-w-[1280px] mx-auto px-6 pt-6 pb-12 lg:pt-8 lg:pb-14 grid lg:grid-cols-12 gap-10 items-center">
+      <section className="border-b border-[#171717]/8 bg-[#FAFAFA] overflow-x-hidden">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-6 pb-12 lg:pt-8 lg:pb-14 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-medium leading-[1.06] tracking-[-0.025em] text-[#171717]">
               Battery swapping for{' '}
@@ -83,17 +83,17 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="pt-5 grid grid-cols-3 divide-x divide-[#171717]/10 border-t border-[#171717]/8 max-w-md">
-              <div className="pr-4">
-                <p className="text-xl font-medium tabular-nums text-[#171717]">2 min</p>
-                <p className="text-xs text-[#737373] mt-0.5">Average swap</p>
+              <div className="pr-3 sm:pr-4">
+                <p className="text-lg sm:text-xl font-medium tabular-nums text-[#171717]">2 min</p>
+                <p className="text-[11px] sm:text-xs text-[#737373] mt-0.5">Average swap</p>
               </div>
-              <div className="px-4">
-                <p className="text-xl font-medium tabular-nums text-[#171717]">0 BDT</p>
-                <p className="text-xs text-[#737373] mt-0.5">Battery deposit</p>
+              <div className="px-3 sm:px-4">
+                <p className="text-lg sm:text-xl font-medium tabular-nums text-[#171717]">0 BDT</p>
+                <p className="text-[11px] sm:text-xs text-[#737373] mt-0.5">Battery deposit</p>
               </div>
-              <div className="pl-4">
-                <p className="text-xl font-medium tabular-nums text-[#171717]">{stations.length || 6} hubs</p>
-                <p className="text-xs text-[#737373] mt-0.5">Dhaka, Ctg, Sylhet</p>
+              <div className="pl-3 sm:pl-4">
+                <p className="text-lg sm:text-xl font-medium tabular-nums text-[#171717]">{stations.length || 6} hubs</p>
+                <p className="text-[11px] sm:text-xs text-[#737373] mt-0.5">Dhaka, Ctg, Sylhet</p>
               </div>
             </div>
           </div>
@@ -114,8 +114,8 @@ export const HomePage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="font-mono text-xl sm:text-2xl tracking-wider text-white tabular-nums">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono text-lg sm:text-2xl tracking-wider text-white tabular-nums truncate">
                       EBD-CARD-100001
                     </p>
                     {/* Tactile Card Chip */}
@@ -139,15 +139,15 @@ export const HomePage: React.FC = () => {
                     <span className="font-medium text-[#171717]">Station swap record</span>
                     <span className="font-mono text-[#737373]">EBD-DHK-01 · Motijheel</span>
                   </div>
-                  <div className="grid grid-cols-11 items-center gap-2 text-xs">
-                    <div className="col-span-5 bg-white rounded-lg p-3 border border-[#171717]/8">
+                  <div className="grid grid-cols-1 sm:grid-cols-11 items-center gap-2 text-xs">
+                    <div className="sm:col-span-5 bg-white rounded-lg p-3 border border-[#171717]/8">
                       <p className="text-[#737373]">Returned pack</p>
                       <p className="font-mono font-medium text-[#171717] mt-1">EBD-BAT-004</p>
                     </div>
-                    <div className="col-span-1 flex justify-center text-[#737373]">
-                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                    <div className="sm:col-span-1 flex justify-center text-[#737373]">
+                      <ArrowRight className="w-4 h-4 rotate-90 sm:rotate-0" strokeWidth={1.5} />
                     </div>
-                    <div className="col-span-5 bg-white rounded-lg p-3 border border-[#0F3D2E]/30">
+                    <div className="sm:col-span-5 bg-white rounded-lg p-3 border border-[#0F3D2E]/30">
                       <p className="text-[#737373]">Issued charged pack</p>
                       <p className="font-mono font-medium text-[#0F3D2E] mt-1">EBD-BAT-012</p>
                     </div>

@@ -294,20 +294,20 @@ export const StationsPage: React.FC = () => {
           <p className="text-sm font-medium text-[#0F3D2E]">Station network</p>
           <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">Swapping stations</h1>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search"
-              className="pl-9 pr-4 h-9 rounded-lg border border-[#171717]/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+              className="w-full sm:w-56 pl-9 pr-4 h-9 rounded-lg border border-[#171717]/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
             />
           </div>
           <select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="px-3 h-9 rounded-lg border border-[#171717]/10 bg-white text-sm"
+            className="w-full sm:w-auto px-3 h-9 rounded-lg border border-[#171717]/10 bg-white text-sm"
           >
             <option value="">All cities</option>
             {cities.map((c) => (

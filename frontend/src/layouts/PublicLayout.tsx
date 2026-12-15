@@ -21,7 +21,7 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
       <header className="sticky top-0 z-40 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#171717]/8">
-        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0">
             <EnergyLogo theme="light" />
           </Link>
@@ -134,7 +134,7 @@ export const PublicLayout: React.FC = () => {
       </main>
 
       <footer className="bg-[#141415] text-[#A1A1A6] border-t border-white/8">
-        <div className="max-w-[1280px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div className="space-y-3">
             <EnergyLogo theme="dark" />
             <p className="text-sm text-[#85858B] leading-relaxed">
