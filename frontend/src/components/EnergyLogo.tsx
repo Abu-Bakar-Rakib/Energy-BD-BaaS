@@ -11,11 +11,11 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
   showText = true,
   size = 'md',
 }) => {
-  const iconSize = size === 'sm' ? 22 : 26;
+  const iconSize = size === 'sm' ? 30 : 40;
   const textColor = theme === 'dark' ? 'text-[#EDEDED]' : 'text-[#171717]';
 
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-2.5 leading-none select-none">
       {/* Real Battery Mark (no outer box) */}
       <svg
         width={iconSize}
@@ -24,7 +24,7 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 block"
       >
         {/* Positive Battery Terminal Cap */}
         <rect
@@ -57,8 +57,12 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
       </svg>
 
       {showText && (
-        <span className={`font-medium tracking-tight ${size === 'sm' ? 'text-sm' : 'text-base'} ${textColor}`}>
-          Energy BD
+        <span
+          className={`font-semibold tracking-tight leading-none ${
+            size === 'sm' ? 'text-[19px]' : 'text-[24px]'
+          } ${textColor}`}
+        >
+          Energy <span className={theme === 'dark' ? 'text-[#A3E635]' : 'text-[#0F3D2E]'}>BD</span>
         </span>
       )}
     </span>
