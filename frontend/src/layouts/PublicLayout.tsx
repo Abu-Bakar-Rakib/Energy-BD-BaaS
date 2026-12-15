@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { EnergyLogo } from '../components/EnergyLogo';
-import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -13,10 +12,7 @@ const navLinks = [
 ];
 
 export const PublicLayout: React.FC = () => {
-  const { user, isStaff } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const dashboardPath = isStaff ? '/admin' : '/customer';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
@@ -46,29 +42,18 @@ export const PublicLayout: React.FC = () => {
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            {user ? (
-              <Link
-                to={dashboardPath}
-                className="px-4 h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-[13px] font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
-              >
-                Open portal <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.5} />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="px-3.5 h-9 inline-flex items-center rounded-lg border border-[#171717]/10 bg-white text-[13px] font-medium text-[#171717] hover:bg-[#F4F4F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-4 h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-[13px] font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
-                >
-                  Get membership <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.5} />
-                </Link>
-              </>
-            )}
+            <Link
+              to="/login"
+              className="px-3.5 h-9 inline-flex items-center rounded-lg border border-[#171717]/10 bg-white text-[13px] font-medium text-[#171717] hover:bg-[#F4F4F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/register"
+              className="px-4 h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-[13px] font-medium hover:bg-[#165B44] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.08)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
+            >
+              Get membership <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.5} />
+            </Link>
           </div>
 
           <button
@@ -98,32 +83,20 @@ export const PublicLayout: React.FC = () => {
               </NavLink>
             ))}
             <div className="pt-3 mt-2 border-t border-[#171717]/8 flex flex-col gap-2">
-              {user ? (
-                <Link
-                  to={dashboardPath}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center py-2.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
-                >
-                  Open portal
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="w-full text-center py-2.5 rounded-lg border border-[#171717]/10 text-sm font-medium text-[#171717]"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="w-full text-center py-2.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
-                  >
-                    Get membership
-                  </Link>
-                </>
-              )}
+              <Link
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className="w-full text-center py-2.5 rounded-lg border border-[#171717]/10 text-sm font-medium text-[#171717]"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileOpen(false)}
+                className="w-full text-center py-2.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
+              >
+                Get membership
+              </Link>
             </div>
           </div>
         )}

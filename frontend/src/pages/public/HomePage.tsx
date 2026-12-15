@@ -167,17 +167,39 @@ export const HomePage: React.FC = () => {
 
       {/* 2. Introduction */}
       <section className="py-12 bg-white border-b border-[#171717]/8">
-        <div className="max-w-[1280px] mx-auto px-6 grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-2.5">
             <p className="text-sm font-medium text-[#0F3D2E]">Battery as a service</p>
-            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#171717] mt-2">
+            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#171717]">
               Shared power for urban transit
             </h2>
-          </div>
-          <div className="lg:col-span-8">
-            <p className="text-base text-[#525252] leading-relaxed max-w-2xl">
-              Electric three-wheelers and delivery fleets keep Bangladesh moving, yet expensive lead-acid replacements and six-hour charging delays cut daily earnings. Energy BD removes battery ownership completely through standardized packs, trained station operators, and predictable monthly subscriptions.
+            <p className="text-sm text-[#525252] leading-relaxed">
+              Standardized LiFePO4 packs, staffed hubs, and predictable monthly plans—without buying a battery.
             </p>
+          </div>
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-[#FAFAFA] border border-[#171717]/8 p-5 space-y-2.5">
+              <p className="font-mono text-xs text-[#737373]">Traditional ownership</p>
+              <ul className="space-y-2 text-sm text-[#525252]">
+                <li>Upfront battery purchase cost</li>
+                <li>6–8 hours daily charging downtime</li>
+                <li>Full replacement &amp; degradation risk</li>
+              </ul>
+            </div>
+            <div className="rounded-xl bg-[#0F3D2E] text-white border border-[#08241B] p-5 space-y-2.5">
+              <p className="font-mono text-xs text-[#A3E635]">Energy BD sharing</p>
+              <ul className="space-y-2 text-sm text-white/90">
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#A3E635] shrink-0" strokeWidth={1.5} /> Zero battery purchase cost
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#A3E635] shrink-0" strokeWidth={1.5} /> Under 2-minute station swap
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[#A3E635] shrink-0" strokeWidth={1.5} /> Company-managed maintenance
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
