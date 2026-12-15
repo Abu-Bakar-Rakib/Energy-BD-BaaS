@@ -134,7 +134,7 @@ class CustomerProfileViewSet(viewsets.ModelViewSet):
     ).all()
     serializer_class = CustomerProfileSerializer
     permission_classes = [IsStaffUser]
-    filterset_fields = ['account_status', 'city', 'vehicle_type']
+    filterset_fields = ['account_status', 'verification_status', 'city', 'vehicle_type']
     search_fields = ['customer_code', 'user__username', 'user__email', 'user__first_name', 'user__last_name', 'user__phone', 'nid_number']
 
     @action(detail=True, methods=['post'], permission_classes=[IsOperationsOrSuperAdmin])
@@ -198,6 +198,59 @@ class CustomerProfileViewSet(viewsets.ModelViewSet):
             Notification.Type.INFO,
         )
         return Response(MembershipCardSerializer(card).data)
+
+    @action(detail=True, methods=['post'], permission_classes=[IsOperationsOrSuperAdmin])
+    @transaction.atomic
+    def verify(self, request, pk=None):
+        profile = self.get_object()
+        card_number = (request.data.get('card_number') or '').strip()
+
+        profile.verification_status = CustomerProfile.VerificationStatus.VERIFIED
+        profile.verified_at = timezone.now()
+        profile.verified_by = request.user
+        profile.save(update_fields=['verification_status', 'verified_at', 'verified_by', 'updated_at'])
+
+        card = profile.membership_cards.filter(status=MembershipCard.Status.ACTIVE).first()
+        if not card:
+            card = MembershipCard.objects.create(
+                card_number=card_number or f'EBD-CARD-{uuid.uuid4().hex[:8].upper()}',
+                customer=profile,
+                status=MembershipCard.Status.ACTIVE,
+                issued_at=timezone.now(),
+                expires_at=(timezone.now() + timedelta(days=365 * 2)).date(),
+            )
+
+        log_audit(
+            request.user,
+            'CUSTOMER_VERIFIED',
+            'CustomerProfile',
+            profile.id,
+            {'customer_code': profile.customer_code, 'card_number': card.card_number},
+            request,
+        )
+        notify_user(
+            profile.user,
+            'Account Verified & Card Issued',
+            f'Your Energy BD account has been verified and membership card {card.card_number} is now active.',
+            Notification.Type.INFO,
+        )
+        return Response(CustomerProfileSerializer(profile).data)
+
+    @action(detail=True, methods=['post'], permission_classes=[IsOperationsOrSuperAdmin])
+    def reject(self, request, pk=None):
+        profile = self.get_object()
+        reason = request.data.get('reason', 'Verification declined by admin.')
+        profile.verification_status = CustomerProfile.VerificationStatus.REJECTED
+        profile.notes = reason
+        profile.save(update_fields=['verification_status', 'notes', 'updated_at'])
+        log_audit(request.user, 'CUSTOMER_VERIFICATION_REJECTED', 'CustomerProfile', profile.id, {'reason': reason}, request)
+        notify_user(
+            profile.user,
+            'Verification Update',
+            f'Your account verification was declined: {reason}',
+            Notification.Type.ALERT,
+        )
+        return Response(CustomerProfileSerializer(profile).data)
 
 
 class MembershipCardViewSet(viewsets.ModelViewSet):

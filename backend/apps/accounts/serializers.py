@@ -166,10 +166,11 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'user', 'customer_code', 'address', 'city', 'nid_number',
             'vehicle_type', 'vehicle_model', 'emergency_contact', 'account_status',
+            'verification_status', 'verified_at',
             'notes', 'membership_cards', 'active_card', 'active_subscription',
             'assigned_batteries', 'total_swaps', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'customer_code', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'customer_code', 'verified_at', 'created_at', 'updated_at']
 
     def get_active_card(self, obj):
         card = obj.membership_cards.filter(status=MembershipCard.Status.ACTIVE).first()

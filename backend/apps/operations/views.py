@@ -343,6 +343,7 @@ class CustomerDashboardStatsView(APIView):
         return Response({
             'customer_code': profile.customer_code,
             'account_status': profile.account_status,
+            'verification_status': profile.verification_status,
             'active_card': {
                 'id': active_card.id,
                 'card_number': active_card.card_number,

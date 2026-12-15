@@ -36,6 +36,11 @@ class CustomerProfile(models.Model):
         SUSPENDED = 'SUSPENDED', 'Suspended'
         DEACTIVATED = 'DEACTIVATED', 'Deactivated'
 
+    class VerificationStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        VERIFIED = 'VERIFIED', 'Verified'
+        REJECTED = 'REJECTED', 'Rejected'
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='customer_profile')
     customer_code = models.CharField(max_length=30, unique=True, blank=True, db_index=True)
     address = models.TextField(blank=True)
@@ -49,6 +54,20 @@ class CustomerProfile(models.Model):
         choices=AccountStatus.choices,
         default=AccountStatus.ACTIVE,
         db_index=True,
+    )
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VerificationStatus.choices,
+        default=VerificationStatus.PENDING,
+        db_index=True,
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='verified_customers',
     )
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

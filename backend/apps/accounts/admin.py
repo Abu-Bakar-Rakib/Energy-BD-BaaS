@@ -15,8 +15,8 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(CustomerProfile)
 class CustomerProfileAdmin(admin.ModelAdmin):
-    list_display = ('customer_code', 'user', 'city', 'vehicle_type', 'account_status', 'created_at')
-    list_filter = ('account_status', 'city', 'vehicle_type')
+    list_display = ('customer_code', 'user', 'city', 'vehicle_type', 'verification_status', 'account_status', 'created_at')
+    list_filter = ('verification_status', 'account_status', 'city', 'vehicle_type')
     search_fields = ('customer_code', 'user__username', 'user__email', 'user__phone', 'nid_number')
 
 

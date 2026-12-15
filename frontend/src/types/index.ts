@@ -42,6 +42,8 @@ export interface CustomerProfile {
   vehicle_model: string;
   emergency_contact: string;
   account_status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  verification_status: 'PENDING' | 'VERIFIED' | 'REJECTED';
+  verified_at?: string | null;
   notes: string;
   membership_cards: MembershipCard[];
   active_card: MembershipCard | null;

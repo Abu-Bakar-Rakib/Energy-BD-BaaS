@@ -18,6 +18,7 @@ import {
   UserCheck,
   Home,
   Settings,
+  BadgeCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { EnergyLogo } from '../components/EnergyLogo';
@@ -49,6 +50,9 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
     { to: '/admin/payments', label: 'Payments and revenue', icon: Receipt },
     ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
       ? [{ to: '/admin/staff', label: 'Staff and roles', icon: Wrench }]
+      : []),
+    ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
+      ? [{ to: '/admin/verification', label: 'Customer verification', icon: BadgeCheck }]
       : []),
     { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];

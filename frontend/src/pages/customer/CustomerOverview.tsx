@@ -52,8 +52,14 @@ export const CustomerOverview: React.FC = () => {
         />
         <StatCard
           title="Membership card"
-          value={card ? card.card_number : 'Unassigned'}
-          subtitle={card ? `Status: ${card.status}` : 'Collect at station'}
+          value={card ? card.card_number : data.verification_status === 'REJECTED' ? 'Rejected' : 'Pending'}
+          subtitle={
+            card
+              ? `Status: ${card.status}`
+              : data.verification_status === 'REJECTED'
+              ? 'Contact support for verification'
+              : 'Pending admin verification'
+          }
         />
         <StatCard
           title="Assigned battery"
@@ -72,25 +78,27 @@ export const CustomerOverview: React.FC = () => {
         <div className="lg:col-span-5 bg-white rounded-xl p-6 border border-[#171717]/8 space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-medium text-base text-[#171717]">Membership and battery</h3>
-            <StatusBadge status={data.account_status} />
+            <StatusBadge status={data.verification_status || data.account_status} />
           </div>
 
           <div className="p-5 rounded-xl bg-[#0F3D2E] text-white space-y-5 border border-[#08241B]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#A3E635]" />
+                <span className={`w-2 h-2 rounded-full ${card ? 'bg-[#A3E635]' : 'bg-[#F59E0B]'}`} />
                 <span className="text-xs font-medium text-white/80">Energy BD Membership</span>
               </div>
               <span className="font-mono text-xs text-[#A3E635]">
-                {card ? card.status : 'PENDING'}
+                {card ? card.status : data.verification_status === 'REJECTED' ? 'REJECTED' : 'PENDING VERIFICATION'}
               </span>
             </div>
             <p className="text-xl font-mono tracking-wider tabular-nums">
-              {card ? card.card_number : 'CARD-PENDING-ISSUE'}
+              {card ? card.card_number : 'PENDING-ADMIN-VERIFY'}
             </p>
             <div className="flex justify-between text-xs text-white/75 pt-2 border-t border-white/10">
               <span className="font-mono">{data.customer_code}</span>
-              <span className="font-mono">{card?.expires_at ? `Exp ${card.expires_at}` : 'Awaiting activation'}</span>
+              <span className="font-mono">
+                {card?.expires_at ? `Exp ${card.expires_at}` : 'Awaiting admin verification'}
+              </span>
             </div>
           </div>
 
