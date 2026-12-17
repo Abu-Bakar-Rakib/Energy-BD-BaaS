@@ -37,7 +37,7 @@ class BatteryViewSet(viewsets.ModelViewSet):
     ordering_fields = ['battery_code', 'cycle_count', 'created_at']
 
     def get_permissions(self):
-        if self.action in ('create', 'destroy'):
+        if self.action in ('create', 'update', 'partial_update', 'destroy'):
             return [IsOperationsOrSuperAdmin()]
         return super().get_permissions()
 
@@ -90,6 +90,8 @@ class BatteryViewSet(viewsets.ModelViewSet):
         customer = CustomerProfile.objects.filter(id=customer_id).first()
         if not customer:
             return Response({'detail': 'Customer not found.'}, status=status.HTTP_404_NOT_FOUND)
+        if customer.verification_status != CustomerProfile.VerificationStatus.VERIFIED:
+            return Response({'detail': 'Customer must be verified before assigning a battery.'}, status=status.HTTP_400_BAD_REQUEST)
 
         battery.assigned_customer = customer
         battery.current_station = None

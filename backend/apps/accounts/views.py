@@ -1,11 +1,14 @@
 import uuid
 from datetime import timedelta
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import generics, parsers, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -29,10 +32,14 @@ User = get_user_model()
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -79,9 +86,16 @@ class MeView(APIView):
                 user.avatar.delete(save=False)
             user.avatar = None
         elif 'avatar' in request.FILES:
+            uploaded = request.FILES['avatar']
+            allowed_types = {'image/jpeg', 'image/png', 'image/webp'}
+            allowed_exts = ('.jpg', '.jpeg', '.png', '.webp')
+            if uploaded.size > 2 * 1024 * 1024:
+                return Response({'detail': 'Profile image must be 2 MB or smaller.'}, status=status.HTTP_400_BAD_REQUEST)
+            if uploaded.content_type not in allowed_types or not uploaded.name.lower().endswith(allowed_exts):
+                return Response({'detail': 'Only JPG, PNG, or WebP images are allowed.'}, status=status.HTTP_400_BAD_REQUEST)
             if user.avatar:
                 user.avatar.delete(save=False)
-            user.avatar = request.FILES['avatar']
+            user.avatar = uploaded
 
         if request.data.get('new_password'):
             current_pw = str(request.data.get('current_password', ''))
@@ -89,8 +103,10 @@ class MeView(APIView):
             confirm_pw = request.data.get('confirm_password')
             if not current_pw or not user.check_password(current_pw):
                 return Response({'detail': 'Present password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
-            if len(new_pw) < 6:
-                return Response({'detail': 'New password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                validate_password(new_pw, user=user)
+            except DjangoValidationError as exc:
+                return Response({'detail': exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
             if confirm_pw is not None and str(confirm_pw) != new_pw:
                 return Response({'detail': 'New passwords do not match.'}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(new_pw)
@@ -123,7 +139,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return UserSerializer
 
     def get_permissions(self):
-        if self.action in ('destroy', 'create'):
+        if self.action in ('create', 'update', 'partial_update', 'destroy'):
             return [IsSuperAdmin()]
         return super().get_permissions()
 

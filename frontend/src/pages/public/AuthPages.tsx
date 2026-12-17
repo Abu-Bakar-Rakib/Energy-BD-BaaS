@@ -286,7 +286,7 @@ export const AdminLoginPage: React.FC = () => {
           <a
             href="http://127.0.0.1:8000/admin/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="font-medium text-[#0F3D2E] hover:underline"
           >
             Django Admin Portal

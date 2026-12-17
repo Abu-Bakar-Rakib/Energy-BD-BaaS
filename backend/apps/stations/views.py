@@ -16,8 +16,10 @@ class StationViewSet(viewsets.ModelViewSet):
     ordering_fields = ['name', 'city', 'created_at']
 
     def get_permissions(self):
-        if self.action in ('list', 'retrieve', 'inventory'):
+        if self.action in ('list', 'retrieve'):
             return [permissions.AllowAny()]
+        if self.action == 'inventory':
+            return [IsStaffUser()]
         return [IsOperationsOrSuperAdmin()]
 
     def perform_create(self, serializer):
@@ -32,7 +34,7 @@ class StationViewSet(viewsets.ModelViewSet):
         log_audit(self.request.user, 'STATION_DELETED', 'Station', instance.id, {'code': instance.code}, self.request)
         instance.delete()
 
-    @action(detail=True, methods=['get'])
+    @action(detail=True, methods=['get'], permission_classes=[IsStaffUser])
     def inventory(self, request, pk=None):
         station = self.get_object()
         batteries = station.batteries.select_related('model').all()

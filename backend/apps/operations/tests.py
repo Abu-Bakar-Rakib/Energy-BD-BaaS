@@ -73,7 +73,15 @@ def setup_data(db):
         role=User.Role.CUSTOMER,
         first_name='Rahim',
     )
-    customer = CustomerProfile.objects.create(user=cust_user)
+    customer = CustomerProfile.objects.create(
+        user=cust_user,
+        verification_status=CustomerProfile.VerificationStatus.VERIFIED,
+    )
+    MembershipCard.objects.create(
+        card_number='EBD-TEST-0001',
+        customer=customer,
+        status=MembershipCard.Status.ACTIVE,
+    )
     today = timezone.now().date()
     sub = Subscription.objects.create(
         customer=customer,
@@ -207,3 +215,67 @@ def test_valid_swap_transaction_updates_state(api_client, setup_data):
     assert setup_data['bat_ready'].status == Battery.Status.ASSIGNED
     assert setup_data['bat_ready'].assigned_customer_id == setup_data['customer'].id
     assert setup_data['sub'].swaps_used == 1
+
+
+def test_customer_verification_workflow_and_swap_block(api_client, setup_data):
+    # Newly registered customer starts as PENDING with no card
+    reg_res = api_client.post('/api/auth/register/', {
+        'username': 'pendingrider',
+        'email': 'pending@example.com',
+        'password': 'Password123!',
+        'first_name': 'Pending',
+        'phone': '01400334960',
+    }, format='json')
+    assert reg_res.status_code == 201
+    profile_id = reg_res.data['user']['customer_profile_id']
+    profile = CustomerProfile.objects.get(id=profile_id)
+    assert profile.verification_status == CustomerProfile.VerificationStatus.PENDING
+    assert profile.membership_cards.count() == 0
+
+    # Customer can log in and view dashboard with pending verification
+    pending_user = User.objects.get(username='pendingrider')
+    api_client.force_authenticate(user=pending_user)
+    dash_res = api_client.get('/api/dashboard/customer/')
+    assert dash_res.status_code == 200
+    assert dash_res.data['verification_status'] == 'PENDING'
+    assert dash_res.data['active_card'] is None
+
+    # Unverified customer cannot swap batteries
+    api_client.force_authenticate(user=setup_data['operator'])
+    swap_res = api_client.post('/api/swaps/', {
+        'customer': profile.id,
+        'station': setup_data['station1'].id,
+        'issued_battery': setup_data['bat_ready'].id,
+    }, format='json')
+    assert swap_res.status_code == 400
+
+    # Admin verifies customer and issues active membership card
+    admin_user = User.objects.create_user(
+        username='sec_admin',
+        email='sec_admin@energybd.com',
+        password='Password123!',
+        role=User.Role.SUPER_ADMIN,
+    )
+    api_client.force_authenticate(user=admin_user)
+    verify_res = api_client.post(f'/api/customers/{profile.id}/verify/', {}, format='json')
+    assert verify_res.status_code == 200
+    assert verify_res.data['verification_status'] == 'VERIFIED'
+    assert verify_res.data['active_card']['status'] == 'ACTIVE'
+
+
+def test_security_rbac_and_privilege_escalation_blocked(api_client, setup_data):
+    ops = User.objects.create_user(
+        username='ops1',
+        email='ops1@energybd.com',
+        password='Password123!',
+        role=User.Role.OPERATIONS_ADMIN,
+    )
+    # Operations admin cannot escalate themselves to SUPER_ADMIN
+    api_client.force_authenticate(user=ops)
+    esc_res = api_client.patch(f'/api/users/{ops.id}/', {'role': 'SUPER_ADMIN'}, format='json')
+    assert esc_res.status_code == 403
+
+    # Anonymous user cannot view internal station battery serial numbers
+    api_client.force_authenticate(user=None)
+    inv_res = api_client.get(f'/api/stations/{setup_data["station1"].id}/inventory/')
+    assert inv_res.status_code == 401

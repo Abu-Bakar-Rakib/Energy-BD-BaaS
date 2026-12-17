@@ -19,6 +19,7 @@ from .serializers import InvoiceSerializer, PaymentSerializer, SwapTransactionSe
 
 
 class SwapTransactionViewSet(viewsets.ModelViewSet):
+    http_method_names = ['get', 'post', 'head', 'options']
     queryset = SwapTransaction.objects.select_related(
         'customer__user', 'station', 'returned_battery', 'issued_battery__model', 'subscription__plan', 'processed_by'
     ).all()
@@ -57,6 +58,16 @@ class SwapTransactionViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'Customer not found.'}, status=status.HTTP_404_NOT_FOUND)
         if customer.account_status != CustomerProfile.AccountStatus.ACTIVE:
             return Response({'detail': f'Customer account is {customer.account_status}.'}, status=status.HTTP_400_BAD_REQUEST)
+        if customer.verification_status != CustomerProfile.VerificationStatus.VERIFIED:
+            return Response(
+                {'detail': 'Customer account is pending admin verification and cannot swap batteries yet.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not customer.membership_cards.filter(status=MembershipCard.Status.ACTIVE).exists():
+            return Response(
+                {'detail': 'Customer does not have an active membership card.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         station = Station.objects.filter(id=station_id).first()
         if not station:
