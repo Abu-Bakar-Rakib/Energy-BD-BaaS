@@ -35,7 +35,7 @@ Energy BD owns and maintains 100% of the battery fleet. Customers do not purchas
 - **Dedicated Pages:** Home (`/`), Interactive How It Works (`/how-it-works`), Stations (`/stations`), Pricing (`/pricing`), Battery Tech (`/technology`), About (`/about`), FAQ (`/faq`), Contact (`/contact`), and Email/Password Login & Register (`/login`, `/register`).
 
 ### Customer Portal (`/customer`)
-- **Overview:** Active subscription & expiry date, Energy BD membership card status, currently held battery details, and recent swap receipts.
+- **Overview:** Active subscription & expiry date, Energy BD membership card status (`Pending admin verification` until approved, then active card number), currently held battery details, and recent swap receipts.
 - **Plans & Renewal:** Subscribe or renew plans with `bKash`, `Nagad`, `Card`, or `Cash`.
 - **Nearby Stations:** Interactive OpenStreetMap view with station battery availability.
 - **History & Billing:** Full swap transaction history, payment ledger, viewable invoices, notifications, swapping guide, and account settings.
@@ -43,10 +43,11 @@ Energy BD owns and maintains 100% of the battery fleet. Customers do not purchas
 ### Admin & Station Operator Console (`/admin`)
 - **Dedicated Admin Login (`/admin/login`):** Restricted to Admin and Station Operator accounts using email + password authentication.
 - **Operations Dashboard:** KPIs (revenue, customers, stations, swaps, fleet counts), monthly revenue & swap bar chart (`Recharts`), and battery fleet status breakdown.
-- **Swap Transaction Engine:** Transaction-safe (`select_for_update`) swap recording that enforces active subscriptions, swap limits, station assignment, battery availability, and battery-model compatibility.
-- **Fleet & Station Management:** Full CRUD for stations, station-wise inventory views, battery registration, assignment history, and maintenance records.
+- **Customer Verification (`/admin/verification`):** Review newly registered customers (`Pending`, `Verified`, `Rejected`), inspect NID & vehicle details, and verify accounts to automatically issue & activate their Energy BD membership card. Unverified customers are blocked from battery swaps.
+- **Swap Transaction Engine:** Transaction-safe (`select_for_update`) swap recording that enforces customer verification, active membership card, active subscription, swap limits, station assignment, battery availability, and battery-model compatibility.
+- **Fleet & Station Management:** Full CRUD for stations, staff-only station inventory views, battery registration, assignment history, and maintenance records.
 - **Customers, Cards & Billing:** Customer account activation/suspension, membership card generation/blocking/audit history, subscription plan management, payment recording, auto-generated invoices, and staff role administration.
-- **Admin Settings (`/admin/settings`):** Profile editing, profile image upload/removal, and verified password change (present password, new password, retype password with show/hide toggles).
+- **Admin Settings (`/admin/settings`):** Profile editing, validated image upload/removal (JPG/PNG/WebP, max 2 MB), and verified password change (present password, new password, retype password with show/hide toggles).
 
 ### Django Administration Portal (`/admin/` on Backend)
 - Built-in Django database & superuser administration at `http://127.0.0.1:8000/admin/` with all 15 models registered (`User`, `CustomerProfile`, `MembershipCard`, `Notification`, `AuditLog`, `Station`, `BatteryModel`, `Battery`, `BatteryAssignment`, `MaintenanceRecord`, `SubscriptionPlan`, `Subscription`, `SwapTransaction`, `Payment`, `Invoice`).
@@ -54,14 +55,21 @@ Energy BD owns and maintains 100% of the battery fleet. Customers do not purchas
 
 ---
 
-## Role-Based Access Control (RBAC)
+## Role-Based Access Control (RBAC) & Security
 
 | Role | Access Scope |
 | :--- | :--- |
-| **Super Admin (Single Admin)** | Full system access (enforced single `SUPER_ADMIN` account) |
-| **Operations Admin** | Manage stations, batteries, customers, cards, subscriptions, payments, and swaps |
+| **Super Admin (Single Admin)** | Full system access (enforced single `SUPER_ADMIN` account; only role allowed to manage staff accounts) |
+| **Operations Admin** | Manage stations, batteries, customer verification, cards, subscriptions, payments, and swaps |
 | **Station Operator** | Manage assigned station inventory and record battery swaps at their station |
 | **Customer** | Personal dashboard, membership card, subscriptions, stations, swaps, and invoices |
+
+### Security Hardening
+- **Privilege Escalation Prevention:** `UserViewSet` write endpoints (`create`, `update`, `partial_update`, `destroy`) are restricted to `SUPER_ADMIN`, preventing `OPERATIONS_ADMIN` from elevating roles.
+- **Rate Limiting (Throttling):** Auth endpoints (`/api/auth/login/`, `/api/auth/register/`) are throttled at `15/minute`, with `60/minute` (anon) and `240/minute` (authenticated) global limits.
+- **Validated Media Uploads:** Profile images are restricted to `.jpg`, `.jpeg`, `.png`, `.webp` (`<= 2 MB`) with MIME-type verification.
+- **Immutable Audit Trail:** `SwapTransactionViewSet` restricts HTTP methods to `GET`/`POST`, and `StationViewSet.inventory` requires staff authentication.
+- **HTTP & Cookie Security:** `SECURE_CONTENT_TYPE_NOSNIFF`, `X_FRAME_OPTIONS = 'DENY'`, `HttpOnly` session/CSRF cookies, Django password validators, and HTTPS/HSTS enforcement when `DEBUG=False`.
 
 ---
 
