@@ -5,29 +5,28 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { LoadingSpinner } from './components/ui/Components';
+import { ToastProvider } from './components/ui/Toast';
 
 import { HomePage } from './pages/public/HomePage';
-import {
-  AboutPage,
-  ContactPage,
-  FaqPage,
-  HowItWorksPage,
-  PricingPage,
-  StationsPage,
-  TechnologyPage,
-} from './pages/public/PublicPages';
-import { AdminLoginPage, LoginPage, RegisterPage } from './pages/public/AuthPages';
+import { AboutPage } from './pages/public/AboutPage';
+import { HowItWorksPage } from './pages/public/HowItWorksPage';
+import { TechnologyPage } from './pages/public/TechnologyPage';
+import { StationsPage } from './pages/public/StationsPage';
+import { PricingPage } from './pages/public/PricingPage';
+import { FaqPage } from './pages/public/FaqPage';
+import { ContactPage } from './pages/public/ContactPage';
+import { LoginPage } from './pages/public/LoginPage';
+import { RegisterPage } from './pages/public/RegisterPage';
+import { AdminLoginPage } from './pages/public/AdminLoginPage';
 
 import { CustomerOverview } from './pages/customer/CustomerOverview';
-import {
-  CustomerNotificationsPage,
-  CustomerPaymentsPage,
-  CustomerPlansPage,
-  CustomerProfilePage,
-  CustomerStationsPage,
-  CustomerSupportPage,
-  CustomerSwapsPage,
-} from './pages/customer/CustomerSubPages';
+import { CustomerPlansPage } from './pages/customer/CustomerPlansPage';
+import { CustomerStationsPage } from './pages/customer/CustomerStationsPage';
+import { CustomerSwapsPage } from './pages/customer/CustomerSwapsPage';
+import { CustomerPaymentsPage } from './pages/customer/CustomerPaymentsPage';
+import { CustomerNotificationsPage } from './pages/customer/CustomerNotificationsPage';
+import { CustomerSupportPage } from './pages/customer/CustomerSupportPage';
+import { CustomerProfilePage } from './pages/customer/CustomerProfilePage';
 
 import { AdminOverview } from './pages/admin/AdminOverview';
 import { AdminSwapsPage } from './pages/admin/AdminSwapsPage';
@@ -65,70 +64,69 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; requireStaff?: boole
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public Corporate Website */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/how-it-works" element={<HowItWorksPage />} />
-              <Route path="/technology" element={<TechnologyPage />} />
-              <Route path="/stations" element={<StationsPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/faq" element={<FaqPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-            </Route>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/how-it-works" element={<HowItWorksPage />} />
+                <Route path="/technology" element={<TechnologyPage />} />
+                <Route path="/stations" element={<StationsPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+              </Route>
 
-            {/* Customer Dashboard */}
-            <Route
-              path="/customer"
-              element={
-                <ProtectedRoute>
-                  <DashboardLayout mode="customer" />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<CustomerOverview />} />
-              <Route path="plans" element={<CustomerPlansPage />} />
-              <Route path="stations" element={<CustomerStationsPage />} />
-              <Route path="swaps" element={<CustomerSwapsPage />} />
-              <Route path="payments" element={<CustomerPaymentsPage />} />
-              <Route path="notifications" element={<CustomerNotificationsPage />} />
-              <Route path="support" element={<CustomerSupportPage />} />
-              <Route path="profile" element={<CustomerProfilePage />} />
-            </Route>
+              <Route
+                path="/customer"
+                element={
+                  <ProtectedRoute>
+                    <DashboardLayout mode="customer" />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<CustomerOverview />} />
+                <Route path="plans" element={<CustomerPlansPage />} />
+                <Route path="stations" element={<CustomerStationsPage />} />
+                <Route path="swaps" element={<CustomerSwapsPage />} />
+                <Route path="payments" element={<CustomerPaymentsPage />} />
+                <Route path="notifications" element={<CustomerNotificationsPage />} />
+                <Route path="support" element={<CustomerSupportPage />} />
+                <Route path="profile" element={<CustomerProfilePage />} />
+              </Route>
 
-            <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
 
-            {/* Admin & Station Operator Dashboard */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute requireStaff>
-                  <DashboardLayout mode="admin" />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<AdminOverview />} />
-              <Route path="swaps" element={<AdminSwapsPage />} />
-              <Route path="stations" element={<AdminStationsPage />} />
-              <Route path="batteries" element={<AdminBatteriesPage />} />
-              <Route path="customers" element={<AdminCustomersPage />} />
-              <Route path="cards" element={<AdminCardsPage />} />
-              <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
-              <Route path="payments" element={<AdminPaymentsPage />} />
-              <Route path="staff" element={<AdminStaffPage />} />
-              <Route path="verification" element={<AdminVerificationPage />} />
-              <Route path="settings" element={<AdminSettingsPage />} />
-            </Route>
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute requireStaff>
+                    <DashboardLayout mode="admin" />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<AdminOverview />} />
+                <Route path="swaps" element={<AdminSwapsPage />} />
+                <Route path="stations" element={<AdminStationsPage />} />
+                <Route path="batteries" element={<AdminBatteriesPage />} />
+                <Route path="customers" element={<AdminCustomersPage />} />
+                <Route path="cards" element={<AdminCardsPage />} />
+                <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
+                <Route path="payments" element={<AdminPaymentsPage />} />
+                <Route path="staff" element={<AdminStaffPage />} />
+                <Route path="verification" element={<AdminVerificationPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
+              </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

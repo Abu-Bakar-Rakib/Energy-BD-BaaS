@@ -1,3 +1,5 @@
+import os
+import secrets
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
@@ -24,6 +26,17 @@ class Command(BaseCommand):
 
         today = timezone.now().date()
         now = timezone.now()
+
+        admin_email = os.getenv('ADMIN_EMAIL', '').strip() or 'admin@energybd.com'
+        admin_password = os.getenv('ADMIN_PASSWORD', '').strip()
+        demo_password = os.getenv('DEMO_PASSWORD', '').strip()
+        generated_password = None
+
+        if not demo_password:
+            generated_password = secrets.token_urlsafe(12)
+            demo_password = generated_password
+        if not admin_password:
+            admin_password = demo_password
 
         # 1. Stations across Bangladesh (Dhaka, Chattogram, Sylhet)
         stations_data = [
@@ -117,8 +130,8 @@ class Command(BaseCommand):
         # 2. Staff Users (Only one Admin)
         admin_user = User.objects.create_user(
             username='admin',
-            email='admin@energybd.com',
-            password='Password123!',
+            email=admin_email,
+            password=admin_password,
             first_name='Tariq',
             last_name='Mahmud',
             phone='+880 1700-100001',
@@ -129,7 +142,7 @@ class Command(BaseCommand):
         operator = User.objects.create_user(
             username='operator1',
             email='operator1@energybd.com',
-            password='Password123!',
+            password=demo_password,
             first_name='Kamrul',
             last_name='Hasan',
             phone='+880 1700-100003',
@@ -226,7 +239,7 @@ class Command(BaseCommand):
             u = User.objects.create_user(
                 username=uname,
                 email=email,
-                password='Password123!',
+                password=demo_password,
                 first_name=fname,
                 last_name=lname,
                 phone=phone,
@@ -383,3 +396,7 @@ class Command(BaseCommand):
             details={'stations': len(stations), 'batteries': 24, 'customers': len(customer_profiles)},
         )
         self.stdout.write(self.style.SUCCESS('Successfully seeded Energy BD demo data!'))
+        if generated_password:
+            self.stdout.write(self.style.WARNING(
+                f'Generated one-time demo password for seeded accounts ({admin_email}, operator1@energybd.com, rahim@example.com): {generated_password}'
+            ))

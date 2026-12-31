@@ -10,21 +10,29 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../../lib/api';
-import { LoadingSpinner, StatCard, StatusBadge } from '../../components/ui/Components';
+import { AdminDashboardData } from '../../types';
+import { EmptyState, LoadingSpinner, StatCard, StatusBadge } from '../../components/ui/Components';
 
 export const AdminOverview: React.FC = () => {
   const { data, isLoading } = useQuery({
     queryKey: ['admin-dashboard'],
-    queryFn: async () => (await api.get('/dashboard/admin/')).data,
+    queryFn: async () => (await api.get<AdminDashboardData>('/dashboard/admin/')).data,
   });
 
-  if (isLoading) return <LoadingSpinner label="Loading operations overview" />;
-  if (!data) return null;
+  if (isLoading) return <LoadingSpinner label="Loading operations overview..." />;
+  if (!data) {
+    return (
+      <EmptyState
+        title="Overview unavailable"
+        description="Could not load dashboard metrics. Please refresh the page."
+      />
+    );
+  }
 
   const k = data.kpis;
   const totalBatteries = Math.max(1, k.total_batteries || 1);
-  const breakdown = (data.battery_breakdown || []).map((item: any) => ({
-    label: item.status.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c: string) => c.toUpperCase()),
+  const breakdown = (data.battery_breakdown || []).map((item) => ({
+    label: item.status.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()),
     count: item.count,
     pct: Math.round((item.count / totalBatteries) * 100),
   }));
@@ -32,18 +40,17 @@ export const AdminOverview: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Operations overview</h1>
-        <p className="text-sm text-[#737373] mt-0.5">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Operations overview</h1>
+        <p className="text-sm text-[#525252] mt-0.5">
           Station capacity, battery fleet status, and revenue across Energy BD
         </p>
       </div>
 
-      {/* Primary KPI Row */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           accent
           title="Collected revenue"
-          value={`৳${Number(k.total_revenue_bdt).toLocaleString()}`}
+          value={`${Number(k.total_revenue_bdt).toLocaleString()} BDT`}
           subtitle={`${k.pending_payments} pending payments`}
         />
         <StatCard
@@ -63,11 +70,10 @@ export const AdminOverview: React.FC = () => {
         />
       </div>
 
-      {/* Asymmetric Data Row: 2/3 Main Chart + 1/3 Fleet Breakdown List */}
       <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white rounded-xl p-6 border border-[#171717]/8">
+        <div className="lg:col-span-8 bg-white rounded-xl p-6 border border-[#171717]/10">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-base text-[#171717]">Monthly revenue (BDT) and swaps</h3>
+            <h2 className="font-medium text-base text-[#171717]">Monthly revenue (BDT) and swaps</h2>
             <div className="flex items-center gap-4 text-xs text-[#525252]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-xs bg-[#0F3D2E]" /> Revenue
@@ -91,14 +97,14 @@ export const AdminOverview: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-xl p-6 border border-[#171717]/8 flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white rounded-xl p-6 border border-[#171717]/10 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-medium text-base text-[#171717]">Battery fleet status</h3>
+              <h2 className="font-medium text-base text-[#171717]">Battery fleet status</h2>
               <span className="font-mono text-xs text-[#737373] tabular-nums">{k.total_batteries} total</span>
             </div>
             <div className="space-y-3.5 pt-2">
-              {breakdown.map((item: any) => (
+              {breakdown.map((item) => (
                 <div key={item.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#525252] font-medium">{item.label}</span>
@@ -107,10 +113,7 @@ export const AdminOverview: React.FC = () => {
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
-                    <div
-                      className="h-full bg-[#0F3D2E] rounded-full"
-                      style={{ width: `${item.pct}%` }}
-                    />
+                    <div className="h-full bg-[#0F3D2E] rounded-full" style={{ width: `${item.pct}%` }} />
                   </div>
                 </div>
               ))}
@@ -130,43 +133,52 @@ export const AdminOverview: React.FC = () => {
         </div>
       </div>
 
-      {/* Recent Swap Transactions */}
-      <div className="bg-white rounded-xl border border-[#171717]/8 overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#171717]/10 overflow-hidden">
         <div className="px-6 py-4 border-b border-[#171717]/8 font-medium text-sm text-[#171717]">
           Recent swap transactions
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-[#FAFAFA] text-xs font-medium text-[#737373] border-b border-[#171717]/8">
-              <tr>
-                <th className="px-4 py-3 font-medium">Code</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Station</th>
-                <th className="px-4 py-3 font-medium">Returned</th>
-                <th className="px-4 py-3 font-medium">Issued</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#171717]/8">
-              {(data.recent_swaps || []).map((sw: any) => (
-                <tr key={sw.id} className="hover:bg-[#FAFAFA]">
-                  <td className="px-4 py-3 font-mono text-xs text-[#171717]">{sw.transaction_code}</td>
-                  <td className="px-4 py-3 text-[#171717]">
-                    {sw.customer_name} <span className="font-mono text-xs text-[#737373]">({sw.customer_code})</span>
-                  </td>
-                  <td className="px-4 py-3 text-[#525252]">{sw.station_name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#737373]">{sw.returned_battery_code || '—'}</td>
-                  <td className="px-4 py-3 font-mono text-xs font-medium text-[#0F3D2E]">{sw.issued_battery_code}</td>
-                  <td className="px-4 py-3"><StatusBadge status={sw.status} /></td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#737373] tabular-nums">
-                    {new Date(sw.swap_time).toLocaleString()}
-                  </td>
+        {(data.recent_swaps || []).length === 0 ? (
+          <div className="p-8 text-center text-sm text-[#737373]">No swap transactions recorded yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-[#FAFAFA] text-xs font-medium text-[#737373] border-b border-[#171717]/8">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Code</th>
+                  <th className="px-4 py-3 font-medium">Customer</th>
+                  <th className="px-4 py-3 font-medium">Station</th>
+                  <th className="px-4 py-3 font-medium">Returned</th>
+                  <th className="px-4 py-3 font-medium">Issued</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Time</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#171717]/8">
+                {data.recent_swaps.map((sw) => (
+                  <tr key={sw.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-mono text-xs text-[#171717]">{sw.transaction_code}</td>
+                    <td className="px-4 py-3 text-[#171717]">
+                      {sw.customer_name} <span className="font-mono text-xs text-[#737373]">({sw.customer_code})</span>
+                    </td>
+                    <td className="px-4 py-3 text-[#525252]">{sw.station_name}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#737373]">
+                      {sw.returned_battery_code || '—'}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#0F3D2E]">
+                      {sw.issued_battery_code}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={sw.status} />
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#737373] tabular-nums">
+                      {new Date(sw.swap_time).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

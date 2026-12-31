@@ -1,178 +1,176 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bell } from 'lucide-react';
+import { AlertCircle, BatteryCharging, CalendarClock, MapPin } from 'lucide-react';
 import { api } from '../../lib/api';
-import { LoadingSpinner, StatCard, StatusBadge } from '../../components/ui/Components';
+import { CustomerDashboardData, PaginatedResponse, Station } from '../../types';
+import { EmptyState, LoadingSpinner, StatCard, StatusBadge } from '../../components/ui/Components';
 
 export const CustomerOverview: React.FC = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['customer-dashboard'],
-    queryFn: async () => (await api.get('/dashboard/customer/')).data,
+    queryFn: async () => (await api.get<CustomerDashboardData>('/dashboard/customer/')).data,
   });
 
-  if (isLoading) return <LoadingSpinner label="Loading portal" />;
-  if (!data) return null;
+  const { data: stationsData } = useQuery({
+    queryKey: ['customer-nearest-stations'],
+    queryFn: async () => (await api.get<PaginatedResponse<Station>>('/stations/')).data.results,
+  });
+
+  if (isLoading) return <LoadingSpinner label="Loading your account..." />;
+
+  if (isError || !data) {
+    return (
+      <EmptyState
+        title="Could not load your dashboard"
+        description="Check your internet connection and try again."
+        action={
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-5 min-h-[48px] rounded-xl bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
+          >
+            Try again
+          </button>
+        }
+      />
+    );
+  }
 
   const sub = data.active_subscription;
-  const card = data.active_card;
-  const batteries = data.assigned_batteries || [];
+  const daysLeft = sub?.days_left ?? null;
+  const isExpiringSoon = !sub || (daysLeft !== null && daysLeft < 7);
+
+  const battery = data.assigned_batteries?.[0] ?? null;
+
+  const stations = stationsData || [];
+  const activeStations = stations.filter((s) => s.status === 'ACTIVE' && s.available_batteries_count > 0);
+  const nearestStation =
+    activeStations.find((s) => s.city.toLowerCase() === (data.city || '').toLowerCase()) ||
+    activeStations[0] ||
+    stations.find((s) => s.status === 'ACTIVE') ||
+    null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight text-[#171717]">Customer overview</h1>
-          <p className="text-sm text-[#737373] mt-0.5">
-            Member ID <span className="font-mono text-[#171717]">{data.customer_code}</span>
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/customer/stations"
-            className="px-4 h-9 inline-flex items-center rounded-lg border border-[#171717]/10 bg-white text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] transition-colors duration-150"
-          >
-            Find station
-          </Link>
-          <Link
-            to="/customer/plans"
-            className="px-4 h-9 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] transition-colors duration-150"
-          >
-            {sub ? 'Manage plan' : 'Subscribe'}
-          </Link>
-        </div>
+    <div className="space-y-5 max-w-4xl">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#171717]">
+          Driver Overview / ড্যাশবোর্ড
+        </h1>
+        <p className="text-sm text-[#525252]">
+          Member <span className="font-mono text-[#171717]">{data.customer_code}</span>
+          {data.active_card ? ` · Card ${data.active_card.card_number}` : ''}
+        </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {data.verification_status !== 'VERIFIED' && (
+        <div
+          className={`rounded-xl p-4 border flex items-start gap-3 ${
+            data.verification_status === 'REJECTED'
+              ? 'bg-[#FEF2F2] border-[#DC2626]/25 text-[#991B1B]'
+              : 'bg-[#FFFBEB] border-[#D97706]/25 text-[#92400E]'
+          }`}
+        >
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div className="text-sm space-y-1">
+            <p className="font-medium">
+              {data.verification_status === 'REJECTED'
+                ? 'Verification rejected / ভেরিফিকেশন বাতিল'
+                : 'Account pending verification / কার্ড পেন্ডিং আছে'}
+            </p>
+            <p className="text-xs opacity-90">
+              {data.verification_status === 'REJECTED'
+                ? 'Please contact Energy BD support or visit a station office with your NID.'
+                : 'Once an admin verifies your account, your membership card will be issued for battery swaps.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 3 Core Screen Cards */}
+      <div className="grid sm:grid-cols-3 gap-4">
         <StatCard
-          accent
-          title="Active plan"
-          value={sub ? sub.plan_name : 'None'}
-          subtitle={sub ? `Expires ${sub.end_date}` : 'No active subscription'}
-        />
-        <StatCard
-          title="Membership card"
-          value={card ? card.card_number : data.verification_status === 'REJECTED' ? 'Rejected' : 'Pending'}
+          danger={isExpiringSoon}
+          accent={!isExpiringSoon}
+          title="Subscription / সাবস্ক্রিপশন"
+          value={
+            sub
+              ? daysLeft !== null
+                ? `${daysLeft} days left`
+                : sub.plan_name
+              : 'No active plan'
+          }
           subtitle={
-            card
-              ? `Status: ${card.status}`
-              : data.verification_status === 'REJECTED'
-              ? 'Contact support for verification'
-              : 'Pending admin verification'
+            sub
+              ? `${sub.plan_name} · Expires ${sub.end_date}`
+              : 'Subscribe now to unlock station battery swaps'
           }
         />
-        <StatCard
-          title="Assigned battery"
-          value={batteries.length > 0 ? batteries[0].battery_code : 'None'}
-          subtitle={batteries.length > 0 ? `${batteries[0].model_name} · ${batteries[0].voltage}V` : 'Issued at first swap'}
-        />
-        <StatCard
-          title="Total swaps"
-          value={data.total_swaps}
-          subtitle={`${data.unread_notifications} unread notifications`}
-        />
+
+        <div className="rounded-xl p-5 border border-[#171717]/10 bg-white space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#737373]">Current battery / বর্তমান ব্যাটারি</span>
+            <BatteryCharging className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.5} />
+          </div>
+          {battery ? (
+            <>
+              <p className="text-2xl font-medium font-mono text-[#171717] tracking-tight truncate">
+                {battery.battery_code}
+              </p>
+              <p className="text-xs text-[#525252]">
+                {battery.model_name} · {battery.voltage}V {battery.capacity_ah}Ah
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-2xl font-medium text-[#171717]">None</p>
+              <p className="text-xs text-[#525252]">Visit a station to collect your first pack</p>
+            </>
+          )}
+        </div>
+
+        <div className="rounded-xl p-5 border border-[#171717]/10 bg-white space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#737373]">Nearest station / কাছের স্টেশন</span>
+            <MapPin className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.5} />
+          </div>
+          {nearestStation ? (
+            <>
+              <p className="text-lg font-medium text-[#171717] leading-snug">
+                {nearestStation.name}
+              </p>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <span className="text-xs font-medium text-[#0F3D2E]">
+                  {nearestStation.available_batteries_count} batteries ready
+                </span>
+                <StatusBadge status={nearestStation.status} />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-lg font-medium text-[#171717]">No station open</p>
+              <p className="text-xs text-[#525252]">Check station status for updates</p>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Membership Card & Battery Details */}
-        <div className="lg:col-span-5 bg-white rounded-xl p-6 border border-[#171717]/8 space-y-5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium text-base text-[#171717]">Membership and battery</h3>
-            <StatusBadge status={data.verification_status || data.account_status} />
-          </div>
-
-          <div className="p-5 rounded-xl bg-[#0F3D2E] text-white space-y-5 border border-[#08241B]">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${card ? 'bg-[#A3E635]' : 'bg-[#F59E0B]'}`} />
-                <span className="text-xs font-medium text-white/80">Energy BD Membership</span>
-              </div>
-              <span className="font-mono text-xs text-[#A3E635]">
-                {card ? card.status : data.verification_status === 'REJECTED' ? 'REJECTED' : 'PENDING VERIFICATION'}
-              </span>
-            </div>
-            <p className="text-xl font-mono tracking-wider tabular-nums">
-              {card ? card.card_number : 'PENDING-ADMIN-VERIFY'}
-            </p>
-            <div className="flex justify-between text-xs text-white/75 pt-2 border-t border-white/10">
-              <span className="font-mono">{data.customer_code}</span>
-              <span className="font-mono">
-                {card?.expires_at ? `Exp ${card.expires_at}` : 'Awaiting admin verification'}
-              </span>
-            </div>
-          </div>
-
-          {batteries.length > 0 ? (
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-[#737373]">Currently held battery</p>
-              {batteries.map((b: any) => (
-                <div key={b.id} className="p-4 rounded-lg bg-[#F4F4F5] border border-[#171717]/8 flex items-center justify-between">
-                  <div>
-                    <p className="font-mono text-sm font-medium text-[#171717]">{b.battery_code}</p>
-                    <p className="text-xs text-[#525252] mt-0.5">
-                      {b.model_name} · {b.voltage}V {b.capacity_ah}Ah
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs text-[#525252] tabular-nums">
-                    {b.cycle_count} cycles
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-[#737373]">No battery currently assigned to your account.</p>
-          )}
-        </div>
-
-        {/* Recent Swap Transactions */}
-        <div className="lg:col-span-7 bg-white rounded-xl p-6 border border-[#171717]/8 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium text-base text-[#171717]">Recent swap transactions</h3>
-            <Link to="/customer/swaps" className="text-xs font-medium text-[#0F3D2E] hover:underline inline-flex items-center gap-1">
-              View all <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </Link>
-          </div>
-          {(data.recent_swaps || []).length === 0 ? (
-            <p className="text-sm text-[#737373] py-6 text-center">No swap transactions recorded yet.</p>
-          ) : (
-            <div className="divide-y divide-[#171717]/8">
-              {data.recent_swaps.slice(0, 5).map((sw: any) => (
-                <div key={sw.id} className="py-3 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-[#171717]">{sw.station_name}</p>
-                    <p className="text-xs text-[#737373] mt-0.5">
-                      <span className="font-mono">{sw.transaction_code}</span> · Issued{' '}
-                      <span className="font-mono text-[#171717]">{sw.issued_battery_code}</span>
-                      {sw.returned_battery_code && (
-                        <>
-                          {' '}· Returned <span className="font-mono">{sw.returned_battery_code}</span>
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <StatusBadge status={sw.status} />
-                    <p className="font-mono text-[11px] text-[#737373] mt-1 tabular-nums">
-                      {new Date(sw.swap_time).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {data.unread_notifications > 0 && (
-            <Link
-              to="/customer/notifications"
-              className="flex items-center justify-between p-3 rounded-lg bg-[#FFFBEB] border border-[#D97706]/20 text-[#92400E] text-xs font-medium"
-            >
-              <span className="flex items-center gap-2">
-                <Bell className="w-4 h-4" strokeWidth={1.5} /> {data.unread_notifications} unread notification(s)
-              </span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </Link>
-          )}
-        </div>
+      {/* Big Touch-Friendly Quick Actions (360px ready) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <Link
+          to="/customer/stations"
+          className="min-h-[48px] px-5 py-3 rounded-xl bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44] inline-flex items-center justify-center gap-2 transition-colors duration-150"
+        >
+          <MapPin className="w-4 h-4 text-[#A3E635]" strokeWidth={1.75} />
+          <span>Station khujun / Find station</span>
+        </Link>
+        <Link
+          to="/customer/plans"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-[#171717]/15 bg-white text-[#171717] text-sm font-medium hover:bg-[#F4F4F5] inline-flex items-center justify-center gap-2 transition-colors duration-150"
+        >
+          <CalendarClock className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.75} />
+          <span>{sub ? 'Renew plan / রিনিউ করুন' : 'Plan dekhun / Choose plan'}</span>
+        </Link>
       </div>
     </div>
   );

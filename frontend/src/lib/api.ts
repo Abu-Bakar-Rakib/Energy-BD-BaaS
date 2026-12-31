@@ -45,18 +45,38 @@ api.interceptors.response.use(
   }
 );
 
-export function extractErrorMessage(err: unknown, fallback = 'Something went wrong.'): string {
+export function extractErrorMessage(err: unknown, fallback = 'Request failed. Please try again.'): string {
   if (axios.isAxiosError(err)) {
-    const data = err.response?.data;
+    if (!err.response) {
+      return 'Cannot reach the Energy BD server. Please check your internet connection.';
+    }
+    const data = err.response.data;
     if (typeof data === 'string') return data;
     if (data?.detail) return String(data.detail);
     if (data && typeof data === 'object') {
       const firstKey = Object.keys(data)[0];
       if (firstKey) {
-        const val = data[firstKey];
-        return Array.isArray(val) ? `${firstKey}: ${val[0]}` : `${firstKey}: ${val}`;
+        const val = (data as Record<string, unknown>)[firstKey];
+        return Array.isArray(val) ? String(val[0]) : String(val);
       }
     }
   }
   return fallback;
+}
+
+export function extractFieldErrors(err: unknown): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!axios.isAxiosError(err) || !err.response?.data || typeof err.response.data !== 'object') {
+    return result;
+  }
+  const data = err.response.data as Record<string, unknown>;
+  for (const [key, val] of Object.entries(data)) {
+    if (key === 'detail') continue;
+    if (Array.isArray(val) && val.length > 0) {
+      result[key] = String(val[0]);
+    } else if (typeof val === 'string') {
+      result[key] = val;
+    }
+  }
+  return result;
 }

@@ -1,16 +1,26 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { api, extractErrorMessage } from '../../lib/api';
+import { api, extractErrorMessage, extractFieldErrors } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { Station, User } from '../../types';
-import { LoadingSpinner, Modal, StatusBadge } from '../../components/ui/Components';
+import { PaginatedResponse, Station, User } from '../../types';
+import {
+  EmptyState,
+  FieldError,
+  LoadingSpinner,
+  Modal,
+  StatusBadge,
+  SubmitButton,
+} from '../../components/ui/Components';
+import { useToast } from '../../components/ui/Toast';
 
 export const AdminStaffPage: React.FC = () => {
   const { user: currentUser } = useAuth();
   const qc = useQueryClient();
+  const { showToast } = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     username: '',
     email: '',
@@ -24,12 +34,12 @@ export const AdminStaffPage: React.FC = () => {
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-users'],
-    queryFn: async () => (await api.get('/users/')).data.results as User[],
+    queryFn: async () => (await api.get<PaginatedResponse<User>>('/users/')).data.results,
   });
 
   const { data: stations } = useQuery({
     queryKey: ['stations-for-staff'],
-    queryFn: async () => (await api.get('/stations/')).data.results as Station[],
+    queryFn: async () => (await api.get<PaginatedResponse<Station>>('/stations/')).data.results,
   });
 
   const createStaff = useMutation({
@@ -41,89 +51,182 @@ export const AdminStaffPage: React.FC = () => {
     onSuccess: () => {
       setModalOpen(false);
       setError('');
-      setForm({ username: '', email: '', password: '', first_name: '', last_name: '', phone: '', role: 'STATION_OPERATOR', assigned_station: '' });
+      setFieldErrors({});
+      setForm({
+        username: '',
+        email: '',
+        password: '',
+        first_name: '',
+        last_name: '',
+        phone: '',
+        role: 'STATION_OPERATOR',
+        assigned_station: '',
+      });
+      showToast('Staff account created');
       qc.invalidateQueries({ queryKey: ['admin-users'] });
     },
-    onError: (err) => setError(extractErrorMessage(err)),
+    onError: (err) => {
+      setFieldErrors(extractFieldErrors(err));
+      setError(extractErrorMessage(err, 'Could not create staff user.'));
+    },
   });
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading) return <LoadingSpinner label="Loading staff directory..." />;
+  const users = data || [];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold font-display text-[#111827]">Staff &amp; Role Management</h1>
-          <p className="text-sm text-slate-500">Super Admins, Operations Admins, and Station Operators</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Staff &amp; roles</h1>
+          <p className="text-sm text-[#525252]">Super Admin, Operations Admins, and Station Operators</p>
         </div>
         {currentUser?.role === 'SUPER_ADMIN' && (
           <button
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F3D2E] text-white text-sm font-bold"
+            type="button"
+            onClick={() => {
+              setError('');
+              setFieldErrors({});
+              setModalOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
           >
             <Plus className="w-4 h-4 text-[#A3E635]" /> Add Staff User
           </button>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Username / Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Assigned Station</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {(data || []).map((u) => (
-                <tr key={u.id}>
-                  <td className="px-4 py-3 font-semibold">{u.full_name}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{u.username} • {u.email}</td>
-                  <td className="px-4 py-3 text-xs font-bold text-[#0F3D2E]">{u.role.replace(/_/g, ' ')}</td>
-                  <td className="px-4 py-3 text-xs">{u.assigned_station_name || '—'}</td>
-                  <td className="px-4 py-3"><StatusBadge status={u.is_active ? 'ACTIVE' : 'INACTIVE'} /></td>
+      {users.length === 0 ? (
+        <EmptyState
+          title="No staff users listed"
+          description="Station operators and operations admins will appear here."
+        />
+      ) : (
+        <div className="bg-white rounded-xl border border-[#171717]/10 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-[#FAFAFA] text-xs font-medium text-[#737373] border-b border-[#171717]/8">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">Username / Email</th>
+                  <th className="px-4 py-3 font-medium">Role</th>
+                  <th className="px-4 py-3 font-medium">Assigned Station</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#171717]/8">
+                {users.map((u) => (
+                  <tr key={u.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-medium text-[#171717]">{u.full_name}</td>
+                    <td className="px-4 py-3 text-xs text-[#525252]">
+                      <span className="font-mono">{u.username}</span> · {u.email}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-medium text-[#0F3D2E]">{u.role.replace(/_/g, ' ')}</td>
+                    <td className="px-4 py-3 text-xs">{u.assigned_station_name || '—'}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={u.is_active ? 'ACTIVE' : 'INACTIVE'} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Create Staff User">
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            setError('');
             createStaff.mutate();
           }}
+          noValidate
           className="space-y-3"
         >
-          {error && <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs">{error}</div>}
+          {error && (
+            <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-[#991B1B] text-xs font-medium">
+              {error}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
-            <input required placeholder="First Name *" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input placeholder="Last Name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <div>
+              <input
+                required
+                placeholder="First Name *"
+                value={form.first_name}
+                onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+                className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm"
+              />
+              <FieldError message={fieldErrors.first_name} />
+            </div>
+            <input
+              placeholder="Last Name"
+              value={form.last_name}
+              onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+              className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm"
+            />
           </div>
-          <input required placeholder="Username *" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          <input required type="email" placeholder="Email *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          <input required type="password" minLength={6} placeholder="Password *" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+          <div>
+            <input
+              required
+              placeholder="Username *"
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
+              className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm"
+            />
+            <FieldError message={fieldErrors.username} />
+          </div>
+          <div>
+            <input
+              required
+              type="email"
+              placeholder="Email *"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm"
+            />
+            <FieldError message={fieldErrors.email} />
+          </div>
+          <div>
+            <input
+              required
+              type="password"
+              minLength={6}
+              placeholder="Password *"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm"
+            />
+            <FieldError message={fieldErrors.password} />
+          </div>
+          <select
+            value={form.role}
+            onChange={(e) => setForm({ ...form, role: e.target.value })}
+            className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm bg-white"
+          >
             <option value="STATION_OPERATOR">Station Operator</option>
             <option value="OPERATIONS_ADMIN">Operations Admin</option>
           </select>
           {form.role === 'STATION_OPERATOR' && (
-            <select value={form.assigned_station} onChange={(e) => setForm({ ...form, assigned_station: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <select
+              value={form.assigned_station}
+              onChange={(e) => setForm({ ...form, assigned_station: e.target.value })}
+              className="w-full px-3 h-10 rounded-lg border border-[#171717]/10 text-sm bg-white"
+            >
               <option value="">Select Assigned Station...</option>
               {(stations || []).map((s) => (
-                <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.code})
+                </option>
               ))}
             </select>
           )}
-          <button type="submit" disabled={createStaff.isPending} className="w-full py-3 rounded-xl bg-[#0F3D2E] text-white font-bold text-sm">
-            Create Staff Account
-          </button>
+          <SubmitButton
+            loading={createStaff.isPending}
+            label="Create Staff Account"
+            loadingLabel="Creating..."
+          />
         </form>
       </Modal>
     </div>

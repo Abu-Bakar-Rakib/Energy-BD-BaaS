@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Edit2, Eye, Plus, Search, Trash2 } from 'lucide-react';
-import { api, extractErrorMessage } from '../../lib/api';
-import { Station } from '../../types';
-import { ConfirmDialog, LoadingSpinner, Modal, Pagination, StatusBadge } from '../../components/ui/Components';
+import { api, extractErrorMessage, extractFieldErrors } from '../../lib/api';
+import { PaginatedResponse, Station, StationInventoryData } from '../../types';
+import {
+  ConfirmDialog,
+  EmptyState,
+  LoadingSpinner,
+  Pagination,
+  StatusBadge,
+} from '../../components/ui/Components';
+import { useToast } from '../../components/ui/Toast';
+import {
+  AdminStationFormModal,
+  AdminStationInventoryModal,
+  StationFormState,
+} from './AdminStationModals';
 
 export const AdminStationsPage: React.FC = () => {
   const qc = useQueryClient();
+  const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
@@ -14,8 +27,9 @@ export const AdminStationsPage: React.FC = () => {
   const [deleteTarget, setDeleteTarget] = useState<Station | null>(null);
   const [detailStation, setDetailStation] = useState<Station | null>(null);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<StationFormState>({
     name: '',
     code: '',
     address: '',
@@ -32,13 +46,15 @@ export const AdminStationsPage: React.FC = () => {
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-stations', search, page],
-    queryFn: async () => (await api.get('/stations/', { params: { search, page } })).data,
+    queryFn: async () =>
+      (await api.get<PaginatedResponse<Station>>('/stations/', { params: { search, page } })).data,
   });
 
   const { data: stationInventory } = useQuery({
     queryKey: ['station-inventory', detailStation?.id],
     enabled: !!detailStation,
-    queryFn: async () => (await api.get(`/stations/${detailStation?.id}/inventory/`)).data,
+    queryFn: async () =>
+      (await api.get<StationInventoryData>(`/stations/${detailStation?.id}/inventory/`)).data,
   });
 
   const saveMut = useMutation({
@@ -53,22 +69,30 @@ export const AdminStationsPage: React.FC = () => {
       setModalOpen(false);
       setEditing(null);
       setError('');
+      setFieldErrors({});
+      showToast(editing ? 'Station updated' : 'Station added');
       qc.invalidateQueries({ queryKey: ['admin-stations'] });
     },
-    onError: (err) => setError(extractErrorMessage(err)),
+    onError: (err) => {
+      setFieldErrors(extractFieldErrors(err));
+      setError(extractErrorMessage(err, 'Could not save station details.'));
+    },
   });
 
   const deleteMut = useMutation({
     mutationFn: async (id: number) => api.delete(`/stations/${id}/`),
     onSuccess: () => {
       setDeleteTarget(null);
+      showToast('Station deleted');
       qc.invalidateQueries({ queryKey: ['admin-stations'] });
     },
+    onError: (err) => showToast(extractErrorMessage(err), 'error'),
   });
 
   const openCreate = () => {
     setEditing(null);
     setError('');
+    setFieldErrors({});
     setForm({
       name: '',
       code: '',
@@ -89,6 +113,7 @@ export const AdminStationsPage: React.FC = () => {
   const openEdit = (st: Station) => {
     setEditing(st);
     setError('');
+    setFieldErrors({});
     setForm({
       name: st.name,
       code: st.code,
@@ -106,23 +131,26 @@ export const AdminStationsPage: React.FC = () => {
     setModalOpen(true);
   };
 
+  const stations = data?.results || [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold font-display text-[#111827]">Station Management</h1>
-          <p className="text-sm text-slate-500">Manage swapping hubs, coordinates, and station battery inventory</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Stations</h1>
+          <p className="text-sm text-[#525252]">Manage swapping hubs, coordinates, and station battery inventory</p>
         </div>
         <button
+          type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F3D2E] text-white text-sm font-bold hover:bg-[#165B44]"
+          className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
         >
           <Plus className="w-4 h-4 text-[#A3E635]" /> Add Station
         </button>
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           value={search}
           onChange={(e) => {
@@ -130,42 +158,78 @@ export const AdminStationsPage: React.FC = () => {
             setPage(1);
           }}
           placeholder="Search station name, code, city..."
-          className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+          className="w-full pl-9 pr-4 h-10 rounded-lg border border-[#171717]/10 bg-white text-sm"
         />
       </div>
 
       {isLoading ? (
-        <LoadingSpinner />
+        <LoadingSpinner label="Loading stations..." />
+      ) : stations.length === 0 ? (
+        <EmptyState
+          title="No stations found"
+          description="Add a swapping hub to begin tracking station battery stock and swaps."
+          action={
+            <button
+              type="button"
+              onClick={openCreate}
+              className="px-4 h-10 rounded-xl bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
+            >
+              Add Station
+            </button>
+          }
+        />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-[#171717]/10 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <thead className="bg-[#FAFAFA] text-xs font-medium text-[#737373] border-b border-[#171717]/8">
                 <tr>
-                  <th className="px-4 py-3">Code</th>
-                  <th className="px-4 py-3">Station Name</th>
-                  <th className="px-4 py-3">City / Area</th>
-                  <th className="px-4 py-3">Available / Cap</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3 font-medium">Code</th>
+                  <th className="px-4 py-3 font-medium">Station Name</th>
+                  <th className="px-4 py-3 font-medium">City / Area</th>
+                  <th className="px-4 py-3 font-medium">Available / Cap</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(data?.results || []).map((st: Station) => (
-                  <tr key={st.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-mono text-xs font-bold text-[#0F3D2E]">{st.code}</td>
-                    <td className="px-4 py-3 font-semibold">{st.name}</td>
-                    <td className="px-4 py-3 text-slate-600">{st.city}{st.area ? ` • ${st.area}` : ''}</td>
-                    <td className="px-4 py-3 font-semibold">{st.available_batteries_count} / {st.capacity}</td>
-                    <td className="px-4 py-3"><StatusBadge status={st.status} /></td>
-                    <td className="px-4 py-3 text-right space-x-2">
-                      <button onClick={() => setDetailStation(st)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="Inventory">
+              <tbody className="divide-y divide-[#171717]/8">
+                {stations.map((st) => (
+                  <tr key={st.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#0F3D2E]">{st.code}</td>
+                    <td className="px-4 py-3 font-medium text-[#171717]">{st.name}</td>
+                    <td className="px-4 py-3 text-[#525252]">
+                      {st.city}
+                      {st.area ? ` · ${st.area}` : ''}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                      {st.available_batteries_count} / {st.capacity}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={st.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setDetailStation(st)}
+                        className="p-1.5 rounded-lg hover:bg-[#F4F4F5] text-[#525252]"
+                        title="Inventory"
+                      >
                         <Eye className="w-4 h-4" />
                       </button>
-                      <button onClick={() => openEdit(st)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="Edit">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(st)}
+                        className="p-1.5 rounded-lg hover:bg-[#F4F4F5] text-[#525252]"
+                        title="Edit"
+                      >
                         <Edit2 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => setDeleteTarget(st)} className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600" title="Delete">
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(st)}
+                        className="p-1.5 rounded-lg hover:bg-[#FEF2F2] text-[#DC2626]"
+                        title="Delete"
+                      >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
@@ -178,95 +242,31 @@ export const AdminStationsPage: React.FC = () => {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Station' : 'Add Swapping Station'} maxWidth="max-w-2xl">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveMut.mutate();
-          }}
-          className="grid sm:grid-cols-2 gap-4"
-        >
-          {error && <div className="sm:col-span-2 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs">{error}</div>}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Station Name *</label>
-            <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Station Code *</label>
-            <input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="EBD-DHK-05" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Address *</label>
-            <input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
-            <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Area</label>
-            <input value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Phone *</label>
-            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="ACTIVE">Active</option>
-              <option value="MAINTENANCE">Under Maintenance</option>
-              <option value="INACTIVE">Inactive</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Latitude</label>
-            <input required value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Longitude</label>
-            <input required value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Operating Hours</label>
-            <input value={form.operating_hours} onChange={(e) => setForm({ ...form, operating_hours: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Capacity</label>
-            <input type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div className="sm:col-span-2 pt-2">
-            <button type="submit" disabled={saveMut.isPending} className="w-full py-3 rounded-xl bg-[#0F3D2E] text-white font-bold text-sm hover:bg-[#165B44]">
-              {saveMut.isPending ? 'Saving...' : 'Save Station'}
-            </button>
-          </div>
-        </form>
-      </Modal>
+      <AdminStationFormModal
+        open={modalOpen}
+        editing={editing}
+        onClose={() => setModalOpen(false)}
+        form={form}
+        setForm={setForm}
+        error={error}
+        fieldErrors={fieldErrors}
+        loading={saveMut.isPending}
+        onSubmit={() => {
+          setError('');
+          saveMut.mutate();
+        }}
+      />
 
-      <Modal open={!!detailStation} onClose={() => setDetailStation(null)} title={`Station Inventory: ${detailStation?.name}`} maxWidth="max-w-2xl">
-        <div className="space-y-3">
-          {(stationInventory?.batteries || []).length === 0 ? (
-            <p className="text-sm text-slate-500">No batteries currently at this station.</p>
-          ) : (
-            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-              {(stationInventory?.batteries || []).map((b: any) => (
-                <div key={b.id} className="p-3 flex items-center justify-between text-sm">
-                  <div>
-                    <p className="font-bold text-[#111827]">{b.battery_code}</p>
-                    <p className="text-xs text-slate-500">{b.model_name} • {b.voltage}V {b.capacity_ah}Ah • {b.cycle_count} cycles</p>
-                  </div>
-                  <StatusBadge status={b.status} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
+      <AdminStationInventoryModal
+        station={detailStation}
+        inventory={stationInventory}
+        onClose={() => setDetailStation(null)}
+      />
 
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete Station"
-        message={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ''}"? This action cannot be undone.`}
         confirmLabel="Delete Station"
         loading={deleteMut.isPending}
         onConfirm={() => deleteTarget && deleteMut.mutate(deleteTarget.id)}

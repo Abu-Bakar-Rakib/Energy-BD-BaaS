@@ -241,3 +241,122 @@ export interface Notification {
   is_read: boolean;
   created_at: string;
 }
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface CustomerAssignedBattery {
+  id: number;
+  battery_code: string;
+  serial_number: string;
+  model_name: string;
+  voltage: string;
+  capacity_ah: string;
+  cycle_count: number;
+  status: string;
+}
+
+export interface CustomerDashboardData {
+  customer_code: string;
+  city: string;
+  account_status: string;
+  verification_status: 'PENDING' | 'VERIFIED' | 'REJECTED';
+  active_card: {
+    id: number;
+    card_number: string;
+    status: string;
+    issued_at: string | null;
+    expires_at: string | null;
+  } | null;
+  active_subscription: {
+    id: number;
+    plan_id: number;
+    plan_name: string;
+    price_bdt: number;
+    start_date: string;
+    end_date: string;
+    days_left: number | null;
+    swaps_used: number;
+    swap_limit: number | null;
+    status: string;
+  } | null;
+  assigned_batteries: CustomerAssignedBattery[];
+  total_swaps: number;
+  unread_notifications: number;
+  recent_swaps: SwapTransaction[];
+  recent_payments: Payment[];
+}
+
+export interface AdminDashboardData {
+  kpis: {
+    total_customers: number;
+    active_subscriptions: number;
+    total_stations: number;
+    active_stations: number;
+    total_batteries: number;
+    available_batteries: number;
+    assigned_batteries: number;
+    maintenance_batteries: number;
+    total_swaps: number;
+    total_revenue_bdt: number;
+    pending_payments: number;
+  };
+  monthly_trends: { month: string; revenue: number; swaps: number }[];
+  battery_breakdown: { status: string; count: number }[];
+  recent_swaps: SwapTransaction[];
+}
+
+export interface StationInventoryData {
+  station_id: number;
+  station_name: string;
+  batteries: {
+    id: number;
+    battery_code: string;
+    serial_number: string;
+    model_id: number;
+    model_name: string;
+    voltage: string;
+    capacity_ah: string;
+    status: string;
+    cycle_count: number;
+  }[];
+}
+
+export interface BatteryAssignmentEntry {
+  id: number;
+  battery: number;
+  battery_code: string;
+  assignment_type: string;
+  customer: number | null;
+  customer_code: string | null;
+  station: number | null;
+  station_name: string | null;
+  assigned_by_name: string | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface BatteryHistoryData {
+  assignments: BatteryAssignmentEntry[];
+  maintenance: MaintenanceRecord[];
+}
+
+export interface RevenueReportData {
+  total_revenue_bdt: number;
+  by_method: { payment_method: string; total: number; count: number }[];
+  by_status: { status: string; total: number; count: number }[];
+}
+
+export interface AuditLogEntry {
+  id: number;
+  actor: number | null;
+  actor_name: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  created_at: string;
+}

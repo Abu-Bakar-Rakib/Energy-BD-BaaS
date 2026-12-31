@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   MapPin,
@@ -22,13 +23,34 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { EnergyLogo } from '../components/EnergyLogo';
+import { api } from '../lib/api';
 
 export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const customerNav = [
+  const canVerify =
+    mode === 'admin' && (user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN');
+
+  const { data: pendingData } = useQuery({
+    queryKey: ['pending-verifications-count'],
+    enabled: canVerify,
+    queryFn: async () => (await api.get<{ pending_count: number }>('/customers/pending_count/')).data,
+    refetchInterval: 30000,
+  });
+
+  const pendingCount = pendingData?.pending_count ?? 0;
+
+  interface NavItem {
+    to: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    end?: boolean;
+    badge?: number;
+  }
+
+  const customerNav: NavItem[] = [
     { to: '/customer', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/customer/plans', label: 'Plans and renewal', icon: CreditCard },
     { to: '/customer/stations', label: 'Nearby stations', icon: MapPin },
@@ -39,7 +61,7 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
     { to: '/customer/profile', label: 'Account settings', icon: UserCheck },
   ];
 
-  const adminNav = [
+  const adminNav: NavItem[] = [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/admin/swaps', label: 'Swap transactions', icon: Repeat },
     { to: '/admin/stations', label: 'Stations', icon: MapPin },
@@ -48,16 +70,21 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
     { to: '/admin/cards', label: 'Membership cards', icon: ShieldCheck },
     { to: '/admin/subscriptions', label: 'Plans and subscriptions', icon: CreditCard },
     { to: '/admin/payments', label: 'Payments and revenue', icon: Receipt },
-    ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
-      ? [{ to: '/admin/staff', label: 'Staff and roles', icon: Wrench }]
-      : []),
-    ...(user?.role === 'SUPER_ADMIN' || user?.role === 'OPERATIONS_ADMIN'
-      ? [{ to: '/admin/verification', label: 'Customer verification', icon: BadgeCheck }]
+    ...(canVerify
+      ? [
+          { to: '/admin/staff', label: 'Staff and roles', icon: Wrench },
+          {
+            to: '/admin/verification',
+            label: 'Customer verification',
+            icon: BadgeCheck,
+            badge: pendingCount,
+          },
+        ]
       : []),
     { to: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
-  const navItems = mode === 'admin' ? adminNav : customerNav;
+  const navItems: NavItem[] = mode === 'admin' ? adminNav : customerNav;
 
   const handleLogout = () => {
     logout();
@@ -75,7 +102,12 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
         <Link to="/" className="flex items-center">
           <EnergyLogo theme="dark" size="sm" />
         </Link>
-        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-[#85858B] hover:text-[#EDEDED]">
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          className="lg:hidden text-[#85858B] hover:text-[#EDEDED] p-1"
+          aria-label="Close sidebar"
+        >
           <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
@@ -89,6 +121,7 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
       <nav className="flex-1 px-2.5 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const badge = item.badge ?? 0;
           return (
             <NavLink
               key={item.to}
@@ -96,20 +129,27 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
               end={item.end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm transition-colors duration-150 ${
+                `flex items-center justify-between gap-2 h-10 px-3 rounded-lg text-sm transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#232325] text-[#EDEDED] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    ? 'bg-[#232325] text-[#EDEDED] font-medium'
                     : 'text-[#A1A1A6] hover:bg-[#19191B] hover:text-[#EDEDED]'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#A3E635]' : 'text-[#85858B]'}`}
-                    strokeWidth={1.5}
-                  />
-                  <span className="truncate">{item.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#A3E635]' : 'text-[#85858B]'}`}
+                      strokeWidth={1.5}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {badge ? (
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#0F3D2E] text-[11px] font-semibold tabular-nums shrink-0">
+                      {badge}
+                    </span>
+                  ) : null}
                 </>
               )}
             </NavLink>
@@ -134,13 +174,14 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
         <div className="flex gap-1.5">
           <Link
             to="/"
-            className="flex-1 flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#EDEDED] transition-colors duration-150"
+            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#EDEDED]"
           >
             <Home className="w-3.5 h-3.5" strokeWidth={1.5} /> Website
           </Link>
           <button
+            type="button"
             onClick={handleLogout}
-            className="flex-1 flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#E5484D] transition-colors duration-150"
+            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#19191B] border border-white/8 text-xs text-[#A1A1A6] hover:text-[#E5484D]"
           >
             <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} /> Sign out
           </button>
@@ -168,13 +209,15 @@ export const DashboardLayout: React.FC<{ mode: 'customer' | 'admin' }> = ({ mode
         <header className="h-14 bg-white border-b border-[#171717]/8 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg text-[#525252] hover:bg-[#F4F4F5]"
+              className="lg:hidden p-2 rounded-lg text-[#525252] hover:bg-[#F4F4F5]"
+              aria-label="Open menu"
             >
-              <Menu className="w-4 h-4" strokeWidth={1.5} />
+              <Menu className="w-5 h-5" strokeWidth={1.5} />
             </button>
             <span className="text-sm font-medium text-[#525252]">
-              {mode === 'admin' ? 'Operations console' : 'Customer portal'}
+              {mode === 'admin' ? 'Operations console' : 'Driver portal'}
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs text-[#737373]">

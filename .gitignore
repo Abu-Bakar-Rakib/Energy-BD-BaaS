@@ -17,3 +17,7 @@ frontend/.env
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Agent & Planning Artifacts
+graphify-out/
+.planning/

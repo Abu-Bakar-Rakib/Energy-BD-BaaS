@@ -279,3 +279,42 @@ def test_security_rbac_and_privilege_escalation_blocked(api_client, setup_data):
     api_client.force_authenticate(user=None)
     inv_res = api_client.get(f'/api/stations/{setup_data["station1"].id}/inventory/')
     assert inv_res.status_code == 401
+
+
+def test_swap_blocked_when_subscription_expired(api_client, setup_data):
+    sub = setup_data['sub']
+    sub.end_date = timezone.now().date() - timedelta(days=1)
+    sub.save(update_fields=['end_date'])
+
+    api_client.force_authenticate(user=setup_data['operator'])
+    res = api_client.post('/api/swaps/', {
+        'customer': setup_data['customer'].id,
+        'station': setup_data['station1'].id,
+        'returned_battery': setup_data['bat_assigned'].id,
+        'issued_battery': setup_data['bat_ready'].id,
+    }, format='json')
+    assert res.status_code == 400
+
+
+def test_station_operator_cannot_view_other_station_swaps(api_client, setup_data):
+    other_operator = User.objects.create_user(
+        username='op2',
+        email='op2@energybd.com',
+        password='Password123!',
+        role=User.Role.STATION_OPERATOR,
+        assigned_station=setup_data['station2'],
+    )
+    api_client.force_authenticate(user=setup_data['operator'])
+    res = api_client.post('/api/swaps/', {
+        'customer': setup_data['customer'].id,
+        'station': setup_data['station1'].id,
+        'returned_battery': setup_data['bat_assigned'].id,
+        'issued_battery': setup_data['bat_ready'].id,
+    }, format='json')
+    assert res.status_code == 201
+
+    api_client.force_authenticate(user=other_operator)
+    list_res = api_client.get('/api/swaps/')
+    assert list_res.status_code == 200
+    assert list_res.data['count'] == 0
+

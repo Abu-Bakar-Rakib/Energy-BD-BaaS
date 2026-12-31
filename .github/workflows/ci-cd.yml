@@ -40,6 +40,9 @@ jobs:
           SECRET_KEY: 'ci-test-secret-key'
           DB_ENGINE: 'sqlite3'
           USE_REDIS: 'False'
+          ADMIN_EMAIL: 'admin@energybd.com'
+          ADMIN_PASSWORD: 'ci-temp-admin-password'
+          DEMO_PASSWORD: 'ci-temp-demo-password'
         run: |
           python manage.py check
           python manage.py migrate --noinput
@@ -76,6 +79,9 @@ jobs:
 
       - name: TypeScript type check
         run: npx tsc --noEmit
+
+      - name: Frontend smoke tests
+        run: npm test
 
       - name: Vite production build
         run: npm run build
