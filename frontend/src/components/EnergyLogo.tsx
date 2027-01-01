@@ -11,21 +11,20 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
   showText = true,
   size = 'md',
 }) => {
+  /* Tight viewBox flush with the painted battery edge so header aligns with page content */
   const svgCls =
-    size === 'sm' ? 'w-7 h-7 sm:w-[30px] sm:h-[30px]' : 'w-8 h-8 sm:w-10 sm:h-10';
+    size === 'sm' ? 'w-5 h-7 sm:w-[22px] sm:h-[30px]' : 'w-6 h-8 sm:w-[26px] sm:h-9';
   const textColor = theme === 'dark' ? 'text-[#EDEDED]' : 'text-[#171717]';
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 leading-none select-none">
-      {/* Real Battery Mark (no outer box) */}
       <svg
-        viewBox="0 0 28 28"
+        viewBox="5.25 1.5 17.5 25.5"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className={`${svgCls} shrink-0 block`}
       >
-        {/* Positive Battery Terminal Cap */}
         <rect
           x="10.5"
           y="2"
@@ -34,7 +33,6 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
           rx="1.2"
           fill={theme === 'dark' ? '#A3E635' : '#0F3D2E'}
         />
-        {/* Battery Body */}
         <rect
           x="6"
           y="5"
@@ -45,10 +43,8 @@ export const EnergyLogo: React.FC<EnergyLogoProps> = ({
           stroke={theme === 'dark' ? '#A3E635' : '#08241B'}
           strokeWidth="1.5"
         />
-        {/* Charge Bars */}
         <rect x="8.5" y="18.5" width="11" height="4.5" rx="1" fill="#A3E635" />
         <rect x="8.5" y="13" width="11" height="4" rx="1" fill="#A3E635" fillOpacity="0.85" />
-        {/* Energy Bolt */}
         <path
           d="M14.8 7.2L11.6 11.4H14L13.2 14.5L16.4 10.3H14L14.8 7.2Z"
           fill="#FFFFFF"

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../lib/api';
 import { FieldError, SubmitButton } from '../../components/ui/Components';
@@ -9,6 +9,8 @@ export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const selectedPlanSlug = (searchParams.get('plan') || '').trim();
   const [form, setForm] = useState({
     first_name: '',
     last_name: '',
@@ -44,7 +46,7 @@ export const RegisterPage: React.FC = () => {
     try {
       await register(form);
       showToast('Account created. Pending admin verification for your membership card.');
-      navigate('/customer');
+      navigate(selectedPlanSlug ? '/customer/plans' : '/customer');
     } catch (err) {
       setFieldErrors(extractFieldErrors(err));
       setError(extractErrorMessage(err, 'Could not create your account. Check the highlighted fields.'));
@@ -64,6 +66,12 @@ export const RegisterPage: React.FC = () => {
             Register to get verified by an Energy BD station admin and receive your membership card.
           </p>
         </div>
+
+        {selectedPlanSlug && (
+          <div className="p-3 rounded-lg bg-[#E6F4EF] border border-[#0F3D2E]/25 text-[#0F3D2E] text-xs font-medium">
+            Selected plan: <span className="font-mono font-semibold">{selectedPlanSlug}</span> — after registration and admin verification, you can activate this plan directly in your portal.
+          </div>
+        )}
 
         {error && (
           <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-[#991B1B] text-xs font-medium">

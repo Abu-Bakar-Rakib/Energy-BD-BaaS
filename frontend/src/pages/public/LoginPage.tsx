@@ -187,7 +187,7 @@ export const LoginPage: React.FC = () => {
         <p className="text-center text-xs text-[#404040]">
           New to Energy BD?{' '}
           <Link to="/register" className="font-medium text-[#0F3D2E] hover:underline">
-            Register kore shuru korun
+            নিবন্ধন করুন / Register
           </Link>
         </p>
       </div>

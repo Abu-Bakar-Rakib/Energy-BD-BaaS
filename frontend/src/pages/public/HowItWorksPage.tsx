@@ -225,7 +225,7 @@ export const HowItWorksPage: React.FC = () => {
               to="/register"
               className="min-h-[44px] px-6 inline-flex items-center justify-center rounded-lg bg-[#A3E635] text-[#0F3D2E] font-medium text-sm hover:bg-[#84CC16]"
             >
-              Register kore shuru korun
+              নিবন্ধন করুন / Register
             </Link>
             <Link
               to="/stations"

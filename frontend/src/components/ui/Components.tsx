@@ -65,9 +65,7 @@ export const EmptyState: React.FC<{
   action?: React.ReactNode;
 }> = ({ title, description, action }) => (
   <div className="bg-white rounded-xl border border-[#171717]/15 p-8 text-center space-y-3">
-    <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] text-[#404040] flex items-center justify-center mx-auto">
-      <Inbox className="w-5 h-5" strokeWidth={1.5} />
-    </div>
+    <Inbox className="w-6 h-6 text-[#404040] mx-auto" strokeWidth={1.5} aria-hidden="true" />
     <div className="space-y-1.5 max-w-md mx-auto">
       <h3 className="text-base font-medium text-[#171717]">{title}</h3>
       <p className="text-sm text-[#404040]">{description}</p>
@@ -84,13 +82,12 @@ export const StatCard: React.FC<{
   danger?: boolean;
 }> = ({ title, value, subtitle, accent, danger }) => (
   <div
-    className={`rounded-xl p-5 border ${
-      danger
+    className={`rounded-xl p-5 border ${danger
         ? 'bg-[#FEF2F2] text-[#171717] border-[#DC2626]/35'
         : accent
-        ? 'bg-[#0F3D2E] text-white border-[#0F3D2E]'
-        : 'bg-white text-[#171717] border-[#171717]/12'
-    }`}
+          ? 'bg-[#0F3D2E] text-white border-[#0F3D2E]'
+          : 'bg-white text-[#171717] border-[#171717]/12'
+      }`}
   >
     <p className={`text-xs font-medium ${danger ? 'text-[#7F1D1D]' : accent ? 'text-white/90' : 'text-[#404040]'}`}>
       {title}

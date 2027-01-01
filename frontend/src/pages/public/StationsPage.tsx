@@ -91,7 +91,7 @@ export const StationsPage: React.FC = () => {
                 to="/register"
                 className="h-10 px-4 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-[#171717] text-sm font-medium hover:bg-[#F4F4F5]"
               >
-                Register kore shuru korun
+                নিবন্ধন করুন / Register
               </Link>
             </>
           }
