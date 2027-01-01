@@ -107,32 +107,32 @@ export const CustomerOverview: React.FC = () => {
           }
         />
 
-        <div className="rounded-xl p-5 border border-[#171717]/10 bg-white space-y-2">
+        <div className="rounded-xl p-5 border border-[#171717]/12 bg-white space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#737373]">Current battery / বর্তমান ব্যাটারি</span>
-            <BatteryCharging className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.5} />
+            <span className="text-xs font-medium text-[#404040]">Current battery / বর্তমান ব্যাটারি</span>
+            <BatteryCharging className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.75} />
           </div>
           {battery ? (
             <>
               <p className="text-2xl font-medium font-mono text-[#171717] tracking-tight truncate">
                 {battery.battery_code}
               </p>
-              <p className="text-xs text-[#525252]">
+              <p className="text-xs text-[#404040]">
                 {battery.model_name} · {battery.voltage}V {battery.capacity_ah}Ah
               </p>
             </>
           ) : (
             <>
               <p className="text-2xl font-medium text-[#171717]">None</p>
-              <p className="text-xs text-[#525252]">Visit a station to collect your first pack</p>
+              <p className="text-xs text-[#404040]">Visit a station to collect your first pack</p>
             </>
           )}
         </div>
 
-        <div className="rounded-xl p-5 border border-[#171717]/10 bg-white space-y-2">
+        <div className="rounded-xl p-5 border border-[#171717]/12 bg-white space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#737373]">Nearest station / কাছের স্টেশন</span>
-            <MapPin className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.5} />
+            <span className="text-xs font-medium text-[#404040]">Nearest station / কাছের স্টেশন</span>
+            <MapPin className="w-4 h-4 text-[#0F3D2E]" strokeWidth={1.75} />
           </div>
           {nearestStation ? (
             <>
@@ -149,7 +149,7 @@ export const CustomerOverview: React.FC = () => {
           ) : (
             <>
               <p className="text-lg font-medium text-[#171717]">No station open</p>
-              <p className="text-xs text-[#525252]">Check station status for updates</p>
+              <p className="text-xs text-[#404040]">Check station status for updates</p>
             </>
           )}
         </div>

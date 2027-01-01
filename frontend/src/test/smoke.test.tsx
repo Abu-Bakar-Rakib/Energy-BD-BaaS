@@ -62,9 +62,12 @@ function renderWithProviders(ui: React.ReactNode) {
 }
 
 describe('Energy BD Smoke Tests', () => {
-  it('renders login form and shows inline error on empty submit', () => {
+  it('renders login form empty and shows inline error on empty submit', () => {
     renderWithProviders(<LoginPage />);
     expect(screen.getByRole('heading', { name: /Sign in/i })).toBeInTheDocument();
+    expect((screen.getByLabelText(/Email address/i) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/^Password$/i) as HTMLInputElement).value).toBe('');
+    expect(screen.getByRole('button', { name: /Forgot password\?/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
     expect(screen.getByText(/Please enter your email address/i)).toBeInTheDocument();
   });

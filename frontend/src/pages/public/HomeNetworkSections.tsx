@@ -43,7 +43,7 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
 }) => (
   <>
     {/* Nearest Station Network Map */}
-    <section className="py-12 bg-white border-y border-[#171717]/8">
+    <section className="py-12 bg-white border-y border-[#171717]/10">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -51,19 +51,24 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
             <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">Swapping hubs across Bangladesh</h2>
           </div>
           <Link to="/stations" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline">
-            Station khujun <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            স্টেশন খুঁজুন / Find a station <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
           </Link>
         </div>
         {loadingStations ? (
           <LoadingSpinner label="Loading stations..." />
         ) : stations.length === 0 ? (
           <EmptyState
-            title="No active stations published yet"
-            description="Stations added by operations admins will appear here with live battery availability."
+            title="এখনো এই এলাকায় স্টেশন নাই — শীঘ্রই আসছে"
+            description="No swapping stations are active in this area yet. View our monthly BDT plans or register early for updates."
             action={
-              <Link to="/contact" className="h-10 px-4 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium">
-                Contact Energy BD
-              </Link>
+              <>
+                <Link to="/pricing" className="h-10 px-4 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]">
+                  প্ল্যান দেখুন / See plans
+                </Link>
+                <Link to="/register" className="h-10 px-4 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-[#171717] text-sm font-medium hover:bg-[#F4F4F5]">
+                  Register
+                </Link>
+              </>
             }
           />
         ) : (
@@ -74,13 +79,16 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
 
     {/* Monthly Subscription Plans */}
     <section className="py-12 max-w-[1280px] mx-auto px-4 sm:px-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="space-y-1.5">
           <p className="text-sm font-medium text-[#0F3D2E]">Monthly Plan / মাসিক প্ল্যান</p>
-          <h2 className="text-3xl font-medium tracking-tight text-[#171717] mt-1">Transparent pricing in BDT</h2>
+          <h2 className="text-3xl font-medium tracking-tight text-[#171717]">Transparent pricing in BDT</h2>
+          <p className="text-sm font-medium text-[#262626]">
+            গ্যারেজে চার্জ দিতে রাতভর অপেক্ষা, এখানে মাত্র ২ মিনিটে ব্যাটারি বদল। (Garage charge takes all night; here swap takes 2 minutes.)
+          </p>
         </div>
-        <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline">
-          Plan dekhun <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+        <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D2E] hover:underline shrink-0">
+          প্ল্যান দেখুন / See plans <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
         </Link>
       </div>
       {loadingPlans ? (
@@ -93,24 +101,24 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
             <div
               key={plan.id}
               className={`rounded-xl p-6 border flex flex-col justify-between ${
-                plan.is_popular ? 'bg-[#0F3D2E] text-white border-[#0F3D2E]' : 'bg-white text-[#171717] border-[#171717]/10'
+                plan.is_popular ? 'bg-[#0F3D2E] text-white border-[#0F3D2E]' : 'bg-white text-[#171717] border-[#171717]/15'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-medium">{plan.name}</h3>
-                  {plan.is_popular && <span className="text-xs font-medium text-[#A3E635]">Popular</span>}
+                  {plan.is_popular && <span className="text-xs font-medium text-[#D9F99D]">Popular</span>}
                 </div>
-                <p className={`text-sm mt-1.5 ${plan.is_popular ? 'text-white/75' : 'text-[#525252]'}`}>{plan.description}</p>
+                <p className={`text-sm mt-1.5 ${plan.is_popular ? 'text-[#E5E5E5]' : 'text-[#404040]'}`}>{plan.description}</p>
                 <div className="my-6">
                   <span className="text-3xl font-medium tabular-nums">৳{Number(plan.price_bdt).toLocaleString()}</span>
-                  <span className={`text-xs ${plan.is_popular ? 'text-white/70' : 'text-[#737373]'}`}> / {plan.duration_days} days</span>
+                  <span className={`text-xs ${plan.is_popular ? 'text-[#E5E5E5]' : 'text-[#404040]'}`}> / {plan.duration_days} days</span>
                 </div>
                 <ul className="space-y-2.5 text-sm mb-8">
                   {(plan.features || []).map((f, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <Check className={`w-4 h-4 shrink-0 mt-0.5 ${plan.is_popular ? 'text-[#A3E635]' : 'text-[#0F3D2E]'}`} strokeWidth={1.5} />
-                      <span className={plan.is_popular ? 'text-white/90' : 'text-[#525252]'}>{f}</span>
+                      <Check className={`w-4 h-4 shrink-0 mt-0.5 ${plan.is_popular ? 'text-[#A3E635]' : 'text-[#0F3D2E]'}`} strokeWidth={1.75} />
+                      <span className={plan.is_popular ? 'text-white' : 'text-[#262626]'}>{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -121,7 +129,7 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
                   plan.is_popular ? 'bg-[#A3E635] text-[#0F3D2E] hover:bg-[#84CC16]' : 'bg-[#171717] text-white hover:bg-[#2E2E2E]'
                 }`}
               >
-                Choose {plan.name}
+                Register kore shuru korun
               </Link>
             </div>
           ))}
@@ -132,7 +140,7 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
     {/* FAQ */}
     <section className="py-12 max-w-3xl mx-auto px-4 sm:px-6">
       <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#171717] mb-6">Frequently asked questions</h2>
-      <div className="divide-y divide-[#171717]/8 border-y border-[#171717]/8">
+      <div className="divide-y divide-[#171717]/12 border-y border-[#171717]/12">
         {FAQS.map((item, idx) => (
           <div key={idx} className="py-4">
             <button
@@ -141,9 +149,9 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
               className="w-full text-left flex items-center justify-between text-base font-medium text-[#171717] min-h-[40px]"
             >
               <span>{item.q}</span>
-              <ChevronDown className={`w-4 h-4 text-[#737373] shrink-0 transition-transform duration-150 ${openFaq === idx ? 'rotate-180' : ''}`} strokeWidth={1.5} />
+              <ChevronDown className={`w-4 h-4 text-[#404040] shrink-0 transition-transform duration-150 ${openFaq === idx ? 'rotate-180' : ''}`} strokeWidth={1.75} />
             </button>
-            {openFaq === idx && <p className="mt-2 text-sm text-[#525252] leading-relaxed">{item.a}</p>}
+            {openFaq === idx && <p className="mt-2 text-sm text-[#404040] leading-relaxed">{item.a}</p>}
           </div>
         ))}
       </div>
@@ -154,14 +162,14 @@ export const HomeNetworkSections: React.FC<HomeNetworkSectionsProps> = ({
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
           <h2 className="text-2xl sm:text-3xl font-medium tracking-tight">Ready to start Battery Swap / ব্যাটারি বদল?</h2>
-          <p className="text-sm text-white/75">Register online, get verified by admin, and swap at any Energy BD station.</p>
+          <p className="text-sm text-[#E5E5E5]">Register online, get verified by admin, and swap at any Energy BD station.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <Link to="/register" className="min-h-[44px] px-6 inline-flex items-center justify-center rounded-lg bg-[#A3E635] text-[#0F3D2E] font-medium text-sm hover:bg-[#84CC16]">
-            Get membership
+            Register kore shuru korun
           </Link>
-          <Link to="/stations" className="min-h-[44px] px-6 inline-flex items-center justify-center rounded-lg border border-white/20 text-white font-medium text-sm hover:bg-white/10">
-            <BatteryCharging className="w-4 h-4 mr-2" strokeWidth={1.5} /> Station khujun
+          <Link to="/stations" className="min-h-[44px] px-6 inline-flex items-center justify-center rounded-lg border border-white/25 text-white font-medium text-sm hover:bg-white/10">
+            <BatteryCharging className="w-4 h-4 mr-2" strokeWidth={1.75} /> স্টেশন খুঁজুন
           </Link>
         </div>
       </div>

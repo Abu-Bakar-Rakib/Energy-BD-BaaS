@@ -39,26 +39,26 @@ export const TechnologyPage: React.FC = () => {
                 <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-[#F4F4F5] text-[#171717] border border-[#171717]/8">
                   {m.chemistry}
                 </span>
-                <span className="font-mono text-xs text-[#737373] tabular-nums">{m.cycle_life} cycles</span>
+                <span className="font-mono text-xs text-[#404040] tabular-nums">{m.cycle_life} cycles</span>
               </div>
               <h3 className="font-mono text-lg font-medium text-[#171717]">{m.name}</h3>
-              <p className="text-sm text-[#525252] leading-relaxed">{m.description}</p>
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#171717]/8 text-sm">
+              <p className="text-sm text-[#404040] leading-relaxed">{m.description}</p>
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#171717]/10 text-sm">
                 <div>
-                  <p className="text-xs text-[#737373]">Voltage</p>
+                  <p className="text-xs text-[#404040]">Voltage</p>
                   <p className="font-mono font-medium tabular-nums text-[#171717]">{m.voltage} V</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#737373]">Capacity</p>
+                  <p className="text-xs text-[#404040]">Capacity</p>
                   <p className="font-mono font-medium tabular-nums text-[#171717]">{m.capacity_ah} Ah ({m.capacity_kwh} kWh)</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#737373]">Weight</p>
+                  <p className="text-xs text-[#404040]">Weight</p>
                   <p className="font-mono font-medium tabular-nums text-[#171717]">{m.weight_kg} kg</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#737373]">Vehicles</p>
-                  <p className="text-xs text-[#525252]">{m.compatible_vehicles}</p>
+                  <p className="text-xs text-[#404040]">Vehicles</p>
+                  <p className="text-xs text-[#262626]">{m.compatible_vehicles}</p>
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Phone, Search } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -18,7 +19,11 @@ export const StationsPage: React.FC = () => {
   const stations = allStations.filter((s) => {
     const matchCity = !city || s.city === city;
     const q = search.toLowerCase();
-    const matchSearch = !q || s.name.toLowerCase().includes(q) || s.address.toLowerCase().includes(q) || s.area.toLowerCase().includes(q);
+    const matchSearch =
+      !q ||
+      s.name.toLowerCase().includes(q) ||
+      s.address.toLowerCase().includes(q) ||
+      s.area.toLowerCase().includes(q);
     return matchCity && matchSearch;
   });
 
@@ -29,22 +34,24 @@ export const StationsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-[#0F3D2E]">Nearest Station / কাছের স্টেশন</p>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717] mt-1">Swapping stations</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] mt-1">Swapping stations</h1>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
           <div className="relative flex-1 sm:flex-initial">
-            <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+            <Search className="w-4 h-4 text-[#404040] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search area or station"
-              className="w-full sm:w-56 pl-9 pr-4 h-10 rounded-lg border border-[#171717]/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+              aria-label="Search area or station"
+              className="w-full sm:w-56 pl-9 pr-4 h-10 rounded-lg border border-[#171717]/15 bg-white text-sm text-[#171717] placeholder:text-[#525252] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
             />
           </div>
           <select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full sm:w-auto px-3 h-10 rounded-lg border border-[#171717]/10 bg-white text-sm"
+            aria-label="Filter by city"
+            className="w-full sm:w-auto px-3 h-10 rounded-lg border border-[#171717]/15 bg-white text-sm text-[#171717]"
           >
             <option value="">All cities</option>
             {cities.map((c) => (
@@ -58,21 +65,35 @@ export const StationsPage: React.FC = () => {
         <LoadingSpinner label="Loading swapping stations..." />
       ) : stations.length === 0 ? (
         <EmptyState
-          title="No stations nearby match your search"
-          description="Try clearing your city filter or search text to see all Energy BD hubs."
+          title="এখনো এই এলাকায় স্টেশন নাই — শীঘ্রই আসছে"
+          description="No stations are currently listed for this area. Explore monthly subscription plans or register early for launch alerts."
           action={
-            (search || city) ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setCity('');
-                }}
-                className="h-10 px-4 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
+            <>
+              {(search || city) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setCity('');
+                  }}
+                  className="h-10 px-4 rounded-lg border border-[#171717]/20 bg-white text-[#171717] text-sm font-medium hover:bg-[#F4F4F5]"
+                >
+                  Show all areas
+                </button>
+              )}
+              <Link
+                to="/pricing"
+                className="h-10 px-4 inline-flex items-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
               >
-                Show all stations
-              </button>
-            ) : undefined
+                প্ল্যান দেখুন / See plans
+              </Link>
+              <Link
+                to="/register"
+                className="h-10 px-4 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-[#171717] text-sm font-medium hover:bg-[#F4F4F5]"
+              >
+                Register kore shuru korun
+              </Link>
+            </>
           }
         />
       ) : (
@@ -80,18 +101,18 @@ export const StationsPage: React.FC = () => {
           <StationMap stations={stations} height="380px" />
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {stations.map((st) => (
-              <div key={st.id} className="bg-white rounded-xl p-5 border border-[#171717]/10 space-y-3">
+              <div key={st.id} className="bg-white rounded-xl p-5 border border-[#171717]/15 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-xs text-[#737373]">{st.code}</span>
+                    <span className="font-mono text-xs text-[#404040]">{st.code}</span>
                     <h3 className="text-base font-medium text-[#171717]">{st.name}</h3>
                   </div>
                   <StatusBadge status={st.status} />
                 </div>
-                <p className="text-sm text-[#525252]">{st.address}</p>
-                <div className="text-xs text-[#737373] space-y-1.5 pt-3 border-t border-[#171717]/8">
-                  <p className="flex items-center gap-2"><Clock className="w-4 h-4" strokeWidth={1.5} /> {st.operating_hours}</p>
-                  <p className="flex items-center gap-2"><Phone className="w-4 h-4" strokeWidth={1.5} /> <span className="font-mono">{st.phone}</span></p>
+                <p className="text-sm text-[#404040]">{st.address}</p>
+                <div className="text-xs text-[#404040] space-y-1.5 pt-3 border-t border-[#171717]/10">
+                  <p className="flex items-center gap-2"><Clock className="w-4 h-4" strokeWidth={1.75} /> {st.operating_hours}</p>
+                  <p className="flex items-center gap-2"><Phone className="w-4 h-4" strokeWidth={1.75} /> <span className="font-mono">{st.phone}</span></p>
                   <p className="font-medium text-[#171717] pt-1 tabular-nums">
                     Available batteries: {st.available_batteries_count} / {st.capacity}
                   </p>

@@ -29,20 +29,20 @@ export const ContactPage: React.FC = () => {
       <div className="space-y-5">
         <p className="text-sm font-medium text-[#0F3D2E]">Contact</p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#171717]">Get in touch with Energy BD</h1>
-        <p className="text-base text-[#525252] leading-relaxed">
+        <p className="text-base text-[#404040] leading-relaxed">
           Questions about Easybike plans, fleet partnerships, or station locations? Reach our Dhaka operations team.
         </p>
-        <div className="space-y-3 pt-2 text-sm text-[#525252]">
+        <div className="space-y-3 pt-2 text-sm text-[#262626]">
           <div className="flex items-center gap-3">
-            <MapPin className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
+            <MapPin className="w-4 h-4 text-[#404040]" strokeWidth={1.75} />
             <span>Dhaka, Bangladesh</span>
           </div>
           <div className="flex items-center gap-3">
-            <Phone className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
+            <Phone className="w-4 h-4 text-[#404040]" strokeWidth={1.75} />
             <span className="font-mono">01400334960</span>
           </div>
           <div className="flex items-center gap-3">
-            <Mail className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
+            <Mail className="w-4 h-4 text-[#404040]" strokeWidth={1.75} />
             <span>support@energybd.com</span>
           </div>
         </div>

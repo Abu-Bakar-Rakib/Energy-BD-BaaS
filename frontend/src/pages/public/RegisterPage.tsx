@@ -60,7 +60,7 @@ export const RegisterPage: React.FC = () => {
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             Create your account / নতুন একাউন্ট খুলুন
           </h1>
-          <p className="text-sm text-[#525252]">
+          <p className="text-sm text-[#404040]">
             Register to get verified by an Energy BD station admin and receive your membership card.
           </p>
         </div>
@@ -185,7 +185,7 @@ export const RegisterPage: React.FC = () => {
             />
           </div>
         </form>
-        <p className="text-center text-xs text-[#737373]">
+        <p className="text-center text-xs text-[#404040]">
           Already registered?{' '}
           <Link to="/login" className="font-medium text-[#0F3D2E] hover:underline">
             Sign in
