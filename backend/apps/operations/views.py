@@ -36,7 +36,7 @@ class SwapTransactionViewSet(viewsets.ModelViewSet):
         if user.role == 'STATION_OPERATOR':
             if user.assigned_station_id:
                 return self.queryset.filter(station_id=user.assigned_station_id)
-            return self.queryset
+            return self.queryset.none()
         profile = getattr(user, 'customer_profile', None)
         if profile:
             return self.queryset.filter(customer=profile)

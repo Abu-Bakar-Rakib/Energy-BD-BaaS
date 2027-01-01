@@ -117,6 +117,11 @@ class CustomerProfileViewSet(viewsets.ModelViewSet):
         'nid_number',
     ]
 
+    def get_permissions(self):
+        if self.action in ('create', 'update', 'partial_update', 'destroy'):
+            return [IsOperationsOrSuperAdmin()]
+        return super().get_permissions()
+
     @action(detail=True, methods=['post'], permission_classes=[IsOperationsOrSuperAdmin])
     def set_status(self, request, pk=None):
         profile = set_customer_account_status(

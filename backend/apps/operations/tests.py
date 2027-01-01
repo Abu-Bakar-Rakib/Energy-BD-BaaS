@@ -318,3 +318,35 @@ def test_station_operator_cannot_view_other_station_swaps(api_client, setup_data
     assert list_res.status_code == 200
     assert list_res.data['count'] == 0
 
+
+def test_station_operator_cannot_modify_customer_or_view_swaps_unassigned(api_client, setup_data):
+    api_client.force_authenticate(user=setup_data['operator'])
+    res = api_client.post('/api/swaps/', {
+        'customer': setup_data['customer'].id,
+        'station': setup_data['station1'].id,
+        'returned_battery': setup_data['bat_assigned'].id,
+        'issued_battery': setup_data['bat_ready'].id,
+    }, format='json')
+    assert res.status_code == 201
+
+    patch_res = api_client.patch(
+        f'/api/customers/{setup_data["customer"].id}/',
+        {'verification_status': 'REJECTED'},
+        format='json',
+    )
+    assert patch_res.status_code == 403
+
+    del_res = api_client.delete(f'/api/customers/{setup_data["customer"].id}/')
+    assert del_res.status_code == 403
+
+    unassigned_op = User.objects.create_user(
+        username='op_unassigned',
+        email='op_unassigned@energybd.com',
+        password='Password123!',
+        role=User.Role.STATION_OPERATOR,
+    )
+    api_client.force_authenticate(user=unassigned_op)
+    swaps_res = api_client.get('/api/swaps/')
+    assert swaps_res.status_code == 200
+    assert swaps_res.data['count'] == 0
+
