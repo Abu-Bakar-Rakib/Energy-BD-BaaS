@@ -243,39 +243,34 @@ export const PublicLayout: React.FC = () => {
       </main>
 
       <footer className="bg-[#141415] text-[#E4E4E7] border-t border-white/12">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 sm:py-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 lg:gap-8">
-          <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-10">
-            <div className="space-y-2.5 max-w-xs shrink-0">
-              <EnergyLogo theme="dark" />
-              <p className="text-sm text-[#D4D4D8] leading-relaxed">
-                {isBn
-                  ? 'বাংলাদেশের ইজিবাইক ও ইলেকট্রিক যানের জন্য ব্যাটারি শেয়ারিং এবং ২ মিনিটে ব্যাটারি বদলের নেটওয়ার্ক।'
-                  : 'Battery-sharing and two-minute swapping network for Easybikes and EVs across Bangladesh.'}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-6 sm:gap-8">
-              <div>
-                <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'কোম্পানি' : 'Company'}</h3>
-                <ul className="text-sm text-[#D4D4D8] space-y-0.5">
-                  <li><Link to="/about" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'আমাদের সম্পর্কে' : 'About us'}</Link></li>
-                  <li><Link to="/how-it-works" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'কাজের ধাপ' : 'How it works'}</Link></li>
-                  <li><Link to="/technology" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'ব্যাটারি প্রযুক্তি' : 'Battery technology'}</Link></li>
-                  <li><Link to="/stations" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'সোয়্যাপিং স্টেশন' : 'Swapping stations'}</Link></li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'সাবস্ক্রিপশন' : 'Subscriptions'}</h3>
-                <ul className="text-sm text-[#D4D4D8] space-y-0.5">
-                  <li><Link to="/pricing" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'প্ল্যান ও মূল্য' : 'Pricing plans'}</Link></li>
-                  <li><Link to="/faq" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'সাধারণ প্রশ্ন' : 'FAQ'}</Link></li>
-                  <li><Link to="/register" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'নিবন্ধন করুন' : 'Register'}</Link></li>
-                  <li><Link to="/contact" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact support'}</Link></li>
-                </ul>
-              </div>
-            </div>
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-8 items-start">
+          <div className="space-y-2.5">
+            <EnergyLogo theme="dark" />
+            <p className="text-sm text-[#D4D4D8] leading-relaxed">
+              {isBn
+                ? 'বাংলাদেশের ইজিবাইক ও ইলেকট্রিক যানের জন্য ব্যাটারি শেয়ারিং এবং ২ মিনিটে ব্যাটারি বদলের নেটওয়ার্ক।'
+                : 'Battery-sharing and two-minute swapping network for Easybikes and EVs across Bangladesh.'}
+            </p>
           </div>
-
-          <div className="lg:min-w-[210px] lg:pl-6 lg:border-l lg:border-white/12 shrink-0">
+          <div>
+            <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'কোম্পানি' : 'Company'}</h3>
+            <ul className="text-sm text-[#D4D4D8] space-y-0.5">
+              <li><Link to="/about" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'আমাদের সম্পর্কে' : 'About us'}</Link></li>
+              <li><Link to="/how-it-works" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'কাজের ধাপ' : 'How it works'}</Link></li>
+              <li><Link to="/technology" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'ব্যাটারি প্রযুক্তি' : 'Battery technology'}</Link></li>
+              <li><Link to="/stations" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'সোয়্যাপিং স্টেশন' : 'Swapping stations'}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'প্ল্যান ও সহায়তা' : 'Plans & Support'}</h3>
+            <ul className="text-sm text-[#D4D4D8] space-y-0.5">
+              <li><Link to="/pricing" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'প্ল্যান ও মূল্য' : 'Pricing plans'}</Link></li>
+              <li><Link to="/faq" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'সাধারণ প্রশ্ন' : 'FAQ'}</Link></li>
+              <li><Link to="/register" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'নিবন্ধন করুন' : 'Register'}</Link></li>
+              <li><Link to="/contact" className="py-1.5 inline-flex items-center hover:text-white">{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact support'}</Link></li>
+            </ul>
+          </div>
+          <div>
             <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'ঢাকা অফিস' : 'Dhaka Operations'}</h3>
             <div className="text-sm text-[#D4D4D8] space-y-0.5">
               <p className="py-1">{isBn ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh'}</p>
@@ -285,7 +280,7 @@ export const PublicLayout: React.FC = () => {
                 </a>
               </p>
               <p>
-                <a href="mailto:support@energybd.com" className="py-1.5 inline-flex items-center hover:text-white hover:underline">
+                <a href="mailto:support@energybd.com" className="py-1.5 inline-flex items-center hover:text-white hover:underline break-all">
                   support@energybd.com
                 </a>
               </p>
