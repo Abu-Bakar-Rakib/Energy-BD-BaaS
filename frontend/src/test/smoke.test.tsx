@@ -1,10 +1,13 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LanguageProvider } from '../context/LanguageContext';
 import { ToastProvider } from '../components/ui/Toast';
+import { ScrollToTop } from '../components/ScrollToTop';
 import { LoginPage } from '../pages/public/LoginPage';
+import { PricingPage } from '../pages/public/PricingPage';
 import { CustomerOverview } from '../pages/customer/CustomerOverview';
 import { AdminOverview } from '../pages/admin/AdminOverview';
 
@@ -54,9 +57,11 @@ function renderWithProviders(ui: React.ReactNode) {
   });
   return render(
     <QueryClientProvider client={qc}>
-      <ToastProvider>
-        <MemoryRouter>{ui}</MemoryRouter>
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <MemoryRouter>{ui}</MemoryRouter>
+        </ToastProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
@@ -175,5 +180,63 @@ describe('Energy BD Smoke Tests', () => {
     renderWithProviders(<AdminOverview />);
     expect(await screen.findByText('Operations overview')).toBeInTheDocument();
     expect(screen.getByText('45,000 BDT')).toBeInTheDocument();
+  });
+
+  it('scrolls to top on route navigation via ScrollToTop', () => {
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const NavHarness: React.FC = () => {
+      const navigate = useNavigate();
+      return (
+        <>
+          <ScrollToTop />
+          <button type="button" onClick={() => navigate('/pricing')}>
+            Go pricing
+          </button>
+        </>
+      );
+    };
+
+    renderWithProviders(<NavHarness />);
+    expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    scrollSpy.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /Go pricing/i }));
+    expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    scrollSpy.mockRestore();
+  });
+
+  it('renders PricingPage without banned claims and shows launching soon status', async () => {
+    mockGet.mockImplementation((url: string) => {
+      if (url === '/plans/') {
+        return Promise.resolve({
+          data: {
+            results: [
+              {
+                id: 2,
+                name: 'Easybike Pro',
+                slug: 'easybike-pro',
+                description: 'Our most popular plan for daily passenger three-wheeler operators.',
+                price_bdt: '4999.00',
+                duration_days: 30,
+                swap_limit: null,
+                compatible_battery_models: [2],
+                compatible_models_detail: [{ id: 2, name: 'EBD-LFP-60V45', voltage: '60.00' }],
+                features: ['Unlimited battery swaps', 'Priority station queue', '24/7 roadside assistance'],
+                is_popular: true,
+                is_active: true,
+              },
+            ],
+          },
+        });
+      }
+      if (url === '/stations/') {
+        return Promise.resolve({ data: { results: [] } });
+      }
+      return Promise.resolve({ data: {} });
+    });
+
+    renderWithProviders(<PricingPage />);
+    expect(await screen.findByText('Easybike Pro')).toBeInTheDocument();
+    expect(screen.getAllByText(/ঢাকায় শিগগিরই আসছে/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Unlimited|Priority|24\/7|Chattogram|most popular|ডিপোজিট নেই/i)).toBeNull();
   });
 });

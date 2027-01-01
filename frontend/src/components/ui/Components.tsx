@@ -63,16 +63,36 @@ export const EmptyState: React.FC<{
   title: string;
   description: string;
   action?: React.ReactNode;
-}> = ({ title, description, action }) => (
-  <div className="bg-white rounded-xl border border-[#171717]/15 p-8 text-center space-y-3">
-    <Inbox className="w-6 h-6 text-[#404040] mx-auto" strokeWidth={1.5} aria-hidden="true" />
-    <div className="space-y-1.5 max-w-md mx-auto">
-      <h3 className="text-base font-medium text-[#171717] text-balance">{title}</h3>
-      <p className="text-sm text-[#404040] text-pretty">{description}</p>
+  compact?: boolean;
+  headingAs?: 'h2' | 'h3';
+}> = ({ title, description, action, compact = false, headingAs = 'h3' }) => {
+  const Heading = headingAs;
+  if (compact) {
+    return (
+      <div className="bg-white rounded-xl border border-[#171717]/15 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <Inbox className="w-5 h-5 text-[#0F3D2E] shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
+          <div className="space-y-0.5">
+            <Heading className="text-base font-medium text-[#171717] text-balance">{title}</Heading>
+            <p className="text-sm text-[#404040] text-pretty">{description}</p>
+          </div>
+        </div>
+        {action && <div className="flex flex-wrap items-center gap-2 shrink-0">{action}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-xl border border-[#171717]/15 px-5 py-5 text-center space-y-2">
+      <Inbox className="w-5 h-5 text-[#404040] mx-auto" strokeWidth={1.5} aria-hidden="true" />
+      <div className="space-y-1 max-w-md mx-auto">
+        <Heading className="text-base font-medium text-[#171717] text-balance">{title}</Heading>
+        <p className="text-sm text-[#404040] text-pretty">{description}</p>
+      </div>
+      {action && <div className="pt-1 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
-    {action && <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">{action}</div>}
-  </div>
-);
+  );
+};
 
 export const StatCard: React.FC<{
   title: string;

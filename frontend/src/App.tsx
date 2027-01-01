@@ -6,6 +6,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { LoadingSpinner } from './components/ui/Components';
+import { ScrollToTop } from './components/ScrollToTop';
 import { ToastProvider } from './components/ui/Toast';
 
 import { HomePage } from './pages/public/HomePage';
@@ -69,6 +70,7 @@ export function App() {
         <ToastProvider>
           <AuthProvider>
             <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />

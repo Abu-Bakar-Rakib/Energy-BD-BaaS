@@ -65,8 +65,14 @@ export const StationsPage: React.FC = () => {
         <LoadingSpinner label="Loading swapping stations..." />
       ) : stations.length === 0 ? (
         <EmptyState
-          title="এখনো এই এলাকায় স্টেশন নাই — শীঘ্রই আসছে"
-          description="No stations are currently listed for this area. Explore monthly subscription plans or register early for launch alerts."
+          compact
+          headingAs="h2"
+          title={allStations.length === 0 ? 'ঢাকায় শিগগিরই আসছে' : 'এখনো এই এলাকায় স্টেশন নাই — শীঘ্রই আসছে'}
+          description={
+            allStations.length === 0
+              ? 'আমাদের প্রথম সোয়্যাপিং স্টেশনগুলো ঢাকায় চালু হচ্ছে। মাসিক প্ল্যান দেখুন বা আগে নিবন্ধন করুন।'
+              : 'No stations match this search or city filter yet. Explore monthly plans or view all areas.'
+          }
           action={
             <>
               {(search || city) && (

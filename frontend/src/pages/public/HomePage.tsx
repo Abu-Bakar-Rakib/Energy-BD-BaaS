@@ -126,7 +126,7 @@ export const HomePage: React.FC = () => {
               ) : (
                 <p className="text-sm font-medium text-[#0F3D2E]">
                   {isBn
-                    ? 'ঢাকায় চালু হচ্ছে শীঘ্রই — অগ্রিম নিবন্ধন খোলা আছে'
+                    ? 'ঢাকায় শিগগিরই আসছে — অগ্রিম নিবন্ধন খোলা আছে'
                     : 'Launching soon in Dhaka — early driver registration open'}
                 </p>
               )}

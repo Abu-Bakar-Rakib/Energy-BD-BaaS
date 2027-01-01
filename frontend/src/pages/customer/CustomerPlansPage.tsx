@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { api, extractErrorMessage, extractFieldErrors } from '../../lib/api';
+import { formatSwapQuota, getHonestPlanCopy } from '../../lib/planCopy';
 import { PaginatedResponse, Subscription, SubscriptionPlan } from '../../types';
 import { EmptyState, FieldError, LoadingSpinner, Modal, SubmitButton } from '../../components/ui/Components';
 import { useToast } from '../../components/ui/Toast';
@@ -79,7 +80,7 @@ export const CustomerPlansPage: React.FC = () => {
             <h2 className="text-xl font-semibold mt-1">{activeSub.plan_name}</h2>
             <p className="text-sm text-white/80 mt-1">
               Valid: {activeSub.start_date} to {activeSub.end_date} · Swaps used: {activeSub.swaps_used}
-              {activeSub.swap_limit ? ` / ${activeSub.swap_limit}` : ' (Unlimited)'}
+              {activeSub.swap_limit ? ` / ${activeSub.swap_limit}` : ' (Regular daily swap)'}
             </p>
           </div>
           <button
@@ -105,27 +106,23 @@ export const CustomerPlansPage: React.FC = () => {
         />
       ) : (
         <div className="grid md:grid-cols-3 gap-5">
-          {plans.map((plan) => (
+          {plans.map((plan) => {
+            const info = getHonestPlanCopy(plan, false, true);
+            return (
             <div
               key={plan.id}
               className="bg-white rounded-xl p-6 border border-[#171717]/10 flex flex-col justify-between space-y-5"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-[#171717]">{plan.name}</h3>
-                  {plan.is_popular && (
-                    <span className="px-2.5 py-0.5 rounded-md bg-[#E6F4EF] text-[#0F3D2E] text-xs font-medium">
-                      Popular
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-[#525252] mt-1">{plan.description}</p>
+                <h3 className="text-lg font-semibold text-[#171717]">{plan.name}</h3>
+                <p className="text-xs text-[#525252] mt-1">{info.desc}</p>
                 <p className="text-3xl font-semibold text-[#0F3D2E] my-4 tabular-nums">
                   {Number(plan.price_bdt).toLocaleString()} BDT
                   <span className="text-xs font-normal text-[#737373]"> / {plan.duration_days} days</span>
                 </p>
+                <p className="text-xs font-mono text-[#0F3D2E] mb-3">{formatSwapQuota(plan.swap_limit, false)}</p>
                 <ul className="space-y-2 text-xs text-[#525252]">
-                  {(plan.features || []).map((f, i) => (
+                  {info.features.map((f, i) => (
                     <li key={i} className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#0F3D2E] shrink-0" /> {f}
                     </li>
@@ -144,7 +141,8 @@ export const CustomerPlansPage: React.FC = () => {
                 {activeSub?.plan === plan.id ? 'Re-Subscribe' : 'Select Plan'}
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
