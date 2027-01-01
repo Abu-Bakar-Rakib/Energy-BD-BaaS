@@ -16,18 +16,21 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
       <header className="sticky top-0 z-40 bg-white border-b border-[#171717]/12">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 md:gap-4">
           <Link to="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
             <EnergyLogo theme="light" />
           </Link>
 
-          {/* Desktop navigation visible >= 1024px */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 p-1 rounded-xl bg-[#F4F4F5] border border-[#171717]/10">
+          {/* Desktop & tablet navigation visible >= 768px (centered) */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden md:flex items-center gap-0.5 lg:gap-1 p-1 rounded-xl bg-[#F4F4F5] border border-[#171717]/10"
+          >
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                `px-3.5 h-8 inline-flex items-center rounded-lg text-sm transition-colors duration-150 ${
+                `px-2.5 lg:px-3.5 h-8 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors duration-150 ${
                   isActive ? 'bg-white text-[#171717] font-medium shadow-xs' : 'text-[#404040] hover:text-[#171717]'
                 }`
               }
@@ -39,7 +42,7 @@ export const PublicLayout: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `px-3.5 h-8 inline-flex items-center rounded-lg text-sm transition-colors duration-150 ${
+                  `px-2.5 lg:px-3.5 h-8 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors duration-150 ${
                     isActive ? 'bg-white text-[#171717] font-medium shadow-xs' : 'text-[#404040] hover:text-[#171717]'
                   }`
                 }
@@ -49,26 +52,27 @@ export const PublicLayout: React.FC = () => {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          {/* Right auth buttons visible >= 768px */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <Link
               to="/login"
-              className="px-4 h-10 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-sm font-medium text-[#171717] hover:bg-[#F4F4F5]"
+              className="px-3 lg:px-4 h-9 lg:h-10 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-xs lg:text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] whitespace-nowrap"
             >
               Login
             </Link>
             <Link
               to="/register"
-              className="px-4 h-10 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-sm font-medium hover:bg-[#165B44]"
+              className="px-3 lg:px-4 h-9 lg:h-10 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-xs lg:text-sm font-medium hover:bg-[#165B44] whitespace-nowrap"
             >
-              Register <ArrowRight className="w-4 h-4 text-[#A3E635]" strokeWidth={1.75} />
+              Register <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#A3E635]" strokeWidth={1.75} />
             </Link>
           </div>
 
-          {/* Mobile menu toggle only below 1024px */}
+          {/* Mobile hamburger only below 768px */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg text-[#171717] hover:bg-[#F4F4F5]"
+            className="md:hidden p-2 rounded-lg text-[#171717] hover:bg-[#F4F4F5]"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -77,9 +81,9 @@ export const PublicLayout: React.FC = () => {
         </div>
       </header>
 
-      {/* Mobile overlay drawer — never pushes page content down */}
+      {/* Mobile overlay drawer (< 768px) — never pushes page content down */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 z-50">
+        <div className="md:hidden fixed inset-0 top-16 z-50">
           <div
             className="fixed inset-0 top-16 bg-black/45"
             onClick={() => setMobileOpen(false)}
