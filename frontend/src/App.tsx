@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { LoadingSpinner } from './components/ui/Components';
@@ -64,9 +65,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; requireStaff?: boole
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <AuthProvider>
-          <BrowserRouter>
+      <LanguageProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />
@@ -127,6 +129,7 @@ export function App() {
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

@@ -2,29 +2,68 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { EnergyLogo } from '../components/EnergyLogo';
-
-const navLinks = [
-  { to: '/stations', label: 'Stations' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/how-it-works', label: 'How It Works' },
-  { to: '/contact', label: 'Contact' },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export const PublicLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
+  const { lang, setLang } = useLanguage();
+  const isBn = lang === 'bn';
 
+  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  const navLinks = [
+    { to: '/stations', label: isBn ? 'স্টেশন' : 'Stations' },
+    { to: '/pricing', label: isBn ? 'প্ল্যান ও মূল্য' : 'Pricing' },
+    { to: '/how-it-works', label: isBn ? 'কাজের ধাপ' : 'How It Works' },
+    { to: '/contact', label: isBn ? 'যোগাযোগ' : 'Contact' },
+  ];
+
+  // Auto-close drawer when resizing to desktop/tablet breakpoint (>= 768px)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Lock body scroll, move initial focus into drawer, and trap Tab inside modal
   useEffect(() => {
     if (!mobileOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const container = drawerRef.current;
+    const focusables = container
+      ? Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        )
+      : [];
+    focusables[0]?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
         toggleBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -35,7 +74,7 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#171717]">
       <header className="sticky top-0 z-40 bg-white border-b border-[#171717]/12">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 md:gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 md:gap-3">
           <Link to="/" className="shrink-0 inline-flex items-center min-h-[44px]" onClick={() => setMobileOpen(false)}>
             <EnergyLogo theme="light" />
           </Link>
@@ -49,19 +88,19 @@ export const PublicLayout: React.FC = () => {
               to="/"
               end
               className={({ isActive }) =>
-                `px-2.5 lg:px-3.5 h-9 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors duration-150 ${
+                `px-2.5 lg:px-3.5 h-9 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors ${
                   isActive ? 'bg-white text-[#171717] font-medium shadow-xs' : 'text-[#404040] hover:text-[#171717]'
                 }`
               }
             >
-              Home
+              {isBn ? 'হোম' : 'Home'}
             </NavLink>
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `px-2.5 lg:px-3.5 h-9 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors duration-150 ${
+                  `px-2.5 lg:px-3.5 h-9 inline-flex items-center rounded-lg text-xs lg:text-sm whitespace-nowrap transition-colors ${
                     isActive ? 'bg-white text-[#171717] font-medium shadow-xs' : 'text-[#404040] hover:text-[#171717]'
                   }`
                 }
@@ -71,42 +110,82 @@ export const PublicLayout: React.FC = () => {
             ))}
           </nav>
 
-          {/* Auth actions visible >= 768px */}
-          <div className="hidden md:flex items-center gap-2 shrink-0">
+          {/* Right auth actions + language toggle visible >= 768px */}
+          <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
+            <div role="group" aria-label="Language switch" className="inline-flex rounded-lg border border-[#171717]/15 bg-[#F4F4F5] p-0.5">
+              <button
+                type="button"
+                onClick={() => setLang('bn')}
+                aria-pressed={isBn}
+                className={`px-2 h-8 rounded-md text-xs font-medium ${isBn ? 'bg-white text-[#0F3D2E] shadow-xs' : 'text-[#404040]'}`}
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={!isBn}
+                className={`px-2 h-8 rounded-md text-xs font-medium ${!isBn ? 'bg-white text-[#0F3D2E] shadow-xs' : 'text-[#404040]'}`}
+              >
+                EN
+              </button>
+            </div>
             <Link
               to="/login"
-              className="px-3 lg:px-4 h-10 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-xs lg:text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] whitespace-nowrap"
+              className="px-2.5 lg:px-4 h-9 lg:h-10 inline-flex items-center rounded-lg border border-[#171717]/20 bg-white text-xs lg:text-sm font-medium text-[#171717] hover:bg-[#F4F4F5] whitespace-nowrap"
             >
-              Login
+              {isBn ? 'লগইন' : 'Login'}
             </Link>
             <Link
               to="/register"
-              className="px-3 lg:px-4 h-10 inline-flex items-center gap-1.5 rounded-lg bg-[#0F3D2E] text-white text-xs lg:text-sm font-medium hover:bg-[#165B44] whitespace-nowrap"
+              className="px-2.5 lg:px-4 h-9 lg:h-10 inline-flex items-center gap-1 rounded-lg bg-[#0F3D2E] text-white text-xs lg:text-sm font-medium hover:bg-[#165B44] whitespace-nowrap"
             >
-              Register <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#A3E635]" strokeWidth={1.75} />
+              {isBn ? 'নিবন্ধন' : 'Register'}
+              <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" strokeWidth={1.75} />
             </Link>
           </div>
 
-          {/* Mobile hamburger only below 768px */}
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#171717] hover:bg-[#F4F4F5]"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
-          </button>
+          {/* Mobile controls (< 768px) */}
+          <div className="md:hidden flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setLang(isBn ? 'en' : 'bn')}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#171717]/15 bg-[#F4F4F5] text-xs font-medium text-[#171717]"
+              aria-label={isBn ? 'Switch to English' : 'বাংলায় দেখুন'}
+            >
+              {isBn ? 'EN' : 'বাংলা'}
+            </button>
+            <button
+              ref={toggleBtnRef}
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#171717] hover:bg-[#F4F4F5]"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu-dialog"
+            >
+              {mobileOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Mobile overlay drawer (< 768px) — never pushes page content down */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-16 z-50" role="dialog" aria-modal="true" aria-label="Mobile menu">
+        <div
+          id="mobile-menu-dialog"
+          ref={drawerRef}
+          className="md:hidden fixed inset-0 top-16 z-50"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile menu"
+        >
           <div
             className="fixed inset-0 top-16 bg-black/45"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => {
+              setMobileOpen(false);
+              toggleBtnRef.current?.focus();
+            }}
             aria-hidden="true"
           />
           <nav
@@ -123,7 +202,7 @@ export const PublicLayout: React.FC = () => {
                 }`
               }
             >
-              Home / হোম
+              {isBn ? 'হোম' : 'Home'}
             </NavLink>
             {navLinks.map((item) => (
               <NavLink
@@ -145,14 +224,14 @@ export const PublicLayout: React.FC = () => {
                 onClick={() => setMobileOpen(false)}
                 className="min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[#171717]/20 text-sm font-medium text-[#171717]"
               >
-                Login / লগইন
+                {isBn ? 'লগইন' : 'Login'}
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
                 className="min-h-[44px] inline-flex items-center justify-center rounded-lg bg-[#0F3D2E] text-white text-sm font-medium"
               >
-                নিবন্ধন / Register
+                {isBn ? 'নিবন্ধন করুন' : 'Register'}
               </Link>
             </div>
           </nav>
@@ -167,32 +246,34 @@ export const PublicLayout: React.FC = () => {
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3 sm:col-span-2 lg:col-span-1">
             <EnergyLogo theme="dark" />
-            <p lang="bn" className="text-sm text-[#D4D4D8] leading-relaxed">
-              বাংলাদেশের ইজিবাইক ও ইলেকট্রিক যানের জন্য সাশ্রয়ী ব্যাটারি শেয়ারিং এবং ২ মিনিটে ব্যাটারি বদলের নির্ভরযোগ্য নেটওয়ার্ক।
+            <p className="text-sm text-[#D4D4D8] leading-relaxed">
+              {isBn
+                ? 'বাংলাদেশের ইজিবাইক ও ইলেকট্রিক যানের জন্য সাশ্রয়ী ব্যাটারি শেয়ারিং এবং ২ মিনিটে ব্যাটারি বদলের নির্ভরযোগ্য নেটওয়ার্ক।'
+                : 'Reliable battery-sharing and two-minute swapping network for Easybikes and EV fleets across Bangladesh.'}
             </p>
           </div>
           <div>
-            <h4 className="text-white font-medium text-sm mb-2">Company</h4>
+            <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'কোম্পানি' : 'Company'}</h3>
             <ul className="text-sm text-[#D4D4D8]">
-              <li><Link to="/about" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">About us</Link></li>
-              <li><Link to="/how-it-works" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">How it works</Link></li>
-              <li><Link to="/technology" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">Battery technology</Link></li>
-              <li><Link to="/stations" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">Swapping stations</Link></li>
+              <li><Link to="/about" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'আমাদের সম্পর্কে' : 'About us'}</Link></li>
+              <li><Link to="/how-it-works" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'কাজের ধাপ' : 'How it works'}</Link></li>
+              <li><Link to="/technology" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'ব্যাটারি প্রযুক্তি' : 'Battery technology'}</Link></li>
+              <li><Link to="/stations" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'সোয়্যাপিং স্টেশন' : 'Swapping stations'}</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-medium text-sm mb-2">Subscriptions</h4>
+            <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'সাবস্ক্রিপশন' : 'Subscriptions'}</h3>
             <ul className="text-sm text-[#D4D4D8]">
-              <li><Link to="/pricing" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">Pricing plans</Link></li>
-              <li><Link to="/faq" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">FAQ</Link></li>
-              <li><Link to="/register" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">Register</Link></li>
-              <li><Link to="/contact" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">Contact support</Link></li>
+              <li><Link to="/pricing" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'প্ল্যান ও মূল্য' : 'Pricing plans'}</Link></li>
+              <li><Link to="/faq" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'সাধারণ প্রশ্ন' : 'FAQ'}</Link></li>
+              <li><Link to="/register" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'নিবন্ধন করুন' : 'Register'}</Link></li>
+              <li><Link to="/contact" className="min-h-[44px] inline-flex items-center hover:text-white">{isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact support'}</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-medium text-sm mb-2">Dhaka Operations</h4>
+            <h3 className="text-white font-medium text-sm mb-2">{isBn ? 'ঢাকা অফিস' : 'Dhaka Operations'}</h3>
             <div className="text-sm text-[#D4D4D8]">
-              <p className="py-1">Dhaka, Bangladesh</p>
+              <p className="py-1">{isBn ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh'}</p>
               <p>
                 <a href="tel:+8801400334960" className="min-h-[44px] inline-flex items-center font-mono text-white hover:underline">
                   01400334960

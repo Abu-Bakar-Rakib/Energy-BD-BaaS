@@ -67,8 +67,8 @@ export const EmptyState: React.FC<{
   <div className="bg-white rounded-xl border border-[#171717]/15 p-8 text-center space-y-3">
     <Inbox className="w-6 h-6 text-[#404040] mx-auto" strokeWidth={1.5} aria-hidden="true" />
     <div className="space-y-1.5 max-w-md mx-auto">
-      <h3 className="text-base font-medium text-[#171717]">{title}</h3>
-      <p className="text-sm text-[#404040]">{description}</p>
+      <h3 className="text-base font-medium text-[#171717] text-balance">{title}</h3>
+      <p className="text-sm text-[#404040] text-pretty">{description}</p>
     </div>
     {action && <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">{action}</div>}
   </div>

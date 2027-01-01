@@ -29,6 +29,19 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+footer a:focus-visible,
+footer button:focus-visible,
+.dark-surface a:focus-visible,
+.dark-surface button:focus-visible {
+  outline: 2px solid #A3E635;
+  outline-offset: 2px;
+}
+
+.dark-surface .lime-cta:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
